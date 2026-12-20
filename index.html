@@ -1,0 +1,2880 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GreenClass v8 — Sống Xanh 12C5 · THPT Lê Trung Đình</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       DESIGN TOKENS — GreenClass v8 (Light & Dark Theme)
+       ============================================================ */
+    :root {
+      --bg: #f3f7f4;
+      --bg-grad-1: rgba(16, 185, 129, 0.14);
+      --bg-grad-2: rgba(14, 165, 233, 0.10);
+      --surface: #ffffff;
+      --surface-soft: #f6faf7;
+      --surface-alt: #ebf3ee;
+      --border: #d9e5dd;
+      --border-strong: #bfd2c6;
+
+      --text: #0f2419;
+      --text-muted: #4b6356;
+      --text-subtle: #6b8275;
+
+      --green-50: #ecfdf5;
+      --green-100: #d1fae5;
+      --green-500: #10b981;
+      --green-600: #059669;
+      --green-700: #047857;
+      --green-800: #065f46;
+
+      --teal-50: #f0fdfa;
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+
+      --sky-50: #f0f9ff;
+      --sky-100: #e0f2fe;
+      --sky-600: #0284c7;
+      --sky-700: #0369a1;
+
+      --amber-50: #fffbeb;
+      --amber-100: #fef3c7;
+      --amber-500: #f59e0b;
+      --amber-700: #b45309;
+
+      --rose-50: #fff1f2;
+      --rose-100: #ffe4e6;
+      --rose-500: #f43f5e;
+      --rose-700: #be123c;
+
+      --violet-50: #f5f3ff;
+      --violet-700: #6d28d9;
+
+      --radius-xs: 8px;
+      --radius-sm: 12px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-pill: 999px;
+
+      --shadow-sm: 0 2px 8px rgba(15, 36, 25, 0.05);
+      --shadow-md: 0 10px 28px rgba(15, 36, 25, 0.08);
+      --shadow-lg: 0 20px 48px rgba(15, 36, 25, 0.14);
+      --font: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0a1410;
+      --bg-grad-1: rgba(16, 185, 129, 0.16);
+      --bg-grad-2: rgba(14, 165, 233, 0.10);
+      --surface: #111f19;
+      --surface-soft: #152820;
+      --surface-alt: #1b3228;
+      --border: #254033;
+      --border-strong: #325444;
+
+      --text: #e9f5ee;
+      --text-muted: #9eb7aa;
+      --text-subtle: #789486;
+
+      --green-50: rgba(16, 185, 129, 0.15);
+      --green-100: rgba(16, 185, 129, 0.25);
+      --green-700: #34d399;
+      --green-800: #6ee7b7;
+
+      --sky-50: rgba(14, 165, 233, 0.15);
+      --sky-100: rgba(14, 165, 233, 0.24);
+      --sky-700: #38bdf8;
+
+      --amber-50: rgba(245, 158, 11, 0.15);
+      --amber-100: rgba(245, 158, 11, 0.24);
+      --amber-700: #fbbf24;
+
+      --rose-50: rgba(244, 63, 94, 0.15);
+      --rose-100: rgba(244, 63, 94, 0.24);
+      --rose-700: #fb7185;
+
+      --violet-50: rgba(139, 92, 246, 0.16);
+      --violet-700: #a78bfa;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.36);
+      --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.5);
+    }
+
+    /* ============================================================
+       BASE RESET & TYPOGRAPHY
+       ============================================================ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: var(--font);
+      color: var(--text);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(900px 520px at 8% -5%, var(--bg-grad-1), transparent 60%),
+        radial-gradient(820px 520px at 95% 0%, var(--bg-grad-2), transparent 60%);
+      background-attachment: fixed;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; }
+    img { max-width: 100%; display: block; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.9em;
+      background: var(--surface-alt);
+      color: var(--green-700);
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+    }
+
+    .hidden { display: none !important; }
+    .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    .stack { display: flex; flex-direction: column; gap: 16px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 10px; }
+    .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+    /* ============================================================
+       LAYOUT GRIDS
+       ============================================================ */
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 980px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* ============================================================
+       CARDS & SURFACES
+       ============================================================ */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-soft {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+    .card-sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+
+    .hero-wallet {
+      background: linear-gradient(135deg, #065f46 0%, #059669 52%, #0d9488 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-wallet::after {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      right: -70px;
+      top: -80px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.09);
+      pointer-events: none;
+    }
+    .hero-wallet .muted-light { color: rgba(255, 255, 255, 0.82); font-size: 13px; }
+    .hero-score { font-size: 40px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05; margin: 4px 0; }
+    .hero-subscore { font-size: 13.5px; color: rgba(255, 255, 255, 0.9); font-weight: 500; }
+
+    .wallet-bar-track {
+      height: 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.2);
+      overflow: hidden;
+      display: flex;
+      margin: 12px 0 8px;
+    }
+    .wallet-bar-pl { background: #a7f3d0; height: 100%; transition: width 0.35s ease; }
+    .wallet-bar-tq { background: #7dd3fc; height: 100%; transition: width 0.35s ease; }
+
+    .wallet-mini-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+    .wallet-mini-box {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      backdrop-filter: blur(6px);
+    }
+
+    /* ============================================================
+       BADGES & BUTTONS
+       ============================================================ */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .badge-green { background: var(--green-50); color: var(--green-700); border: 1px solid rgba(16, 185, 129, 0.25); }
+    .badge-sky { background: var(--sky-50); color: var(--sky-700); border: 1px solid rgba(14, 165, 233, 0.25); }
+    .badge-amber { background: var(--amber-50); color: var(--amber-700); border: 1px solid rgba(245, 158, 11, 0.28); }
+    .badge-rose { background: var(--rose-50); color: var(--rose-700); border: 1px solid rgba(244, 63, 94, 0.28); }
+    .badge-violet { background: var(--violet-50); color: var(--violet-700); border: 1px solid rgba(139, 92, 246, 0.28); }
+    .badge-gray { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 10px; }
+    .btn-xs { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+    .btn-primary { background: var(--green-600); color: #fff; box-shadow: 0 4px 12px rgba(5, 150, 105, 0.24); }
+    .btn-primary:hover:not(:disabled) { background: var(--green-700); }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-alt); }
+    .btn-soft { background: var(--green-50); color: var(--green-700); border-color: rgba(16, 185, 129, 0.25); }
+    .btn-soft:hover:not(:disabled) { background: var(--green-100); }
+    .btn-amber { background: var(--amber-50); color: var(--amber-700); border-color: rgba(245, 158, 11, 0.35); }
+    .btn-rose { background: var(--rose-500); color: #fff; }
+    .btn-rose-soft { background: var(--rose-50); color: var(--rose-700); border-color: rgba(244, 63, 94, 0.3); }
+    .btn-light { background: rgba(255, 255, 255, 0.18); color: #fff; border-color: rgba(255, 255, 255, 0.28); }
+    .btn-light:hover:not(:disabled) { background: rgba(255, 255, 255, 0.26); }
+
+    /* ============================================================
+       FORMS
+       ============================================================ */
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--green-500);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+    }
+    .textarea { resize: vertical; min-height: 92px; }
+
+    /* ============================================================
+       AUTH SCREEN
+       ============================================================ */
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+    .auth-shell {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+    @media (max-width: 820px) {
+      .auth-shell { grid-template-columns: 1fr; }
+      .auth-hero { padding: 26px 22px !important; }
+    }
+    .auth-hero {
+      padding: 36px 32px;
+      background: linear-gradient(155deg, #064e3b 0%, #059669 58%, #0d9488 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-hero::before {
+      content: '';
+      position: absolute;
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      right: -110px;
+      bottom: -110px;
+      pointer-events: none;
+    }
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 19px;
+      letter-spacing: -0.02em;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-icon-green {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #059669, #0d9488);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .auth-panel { padding: 30px 28px; display: flex; flex-direction: column; gap: 16px; }
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px;
+      gap: 4px;
+    }
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--green-700);
+      box-shadow: var(--shadow-sm);
+    }
+    .demo-chip {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      text-align: left;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .demo-chip:hover { border-color: var(--green-500); background: var(--green-50); }
+    .error-box {
+      background: var(--rose-50);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      color: var(--rose-700);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .match-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .match-btn {
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .match-btn:hover { border-color: var(--green-500); background: var(--green-50); }
+
+    /* ============================================================
+       APP TOPBAR & TABS
+       ============================================================ */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    html[data-theme="dark"] .topbar { background: rgba(17, 31, 25, 0.86); }
+    .topbar-inner {
+      min-height: 62px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .tabbar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 8px 0 12px;
+      scrollbar-width: none;
+    }
+    .tabbar::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn.active {
+      background: var(--green-600);
+      color: #fff;
+      border-color: var(--green-600);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.22);
+    }
+    .main-content { padding: 18px 0 46px; }
+
+    /* ============================================================
+       KPIs, TABLES, PODIUM, REWARDS, VOUCHERS
+       ============================================================ */
+    .kpi-value { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; margin-top: 4px; }
+    .kpi-label { font-size: 12.5px; color: var(--text-muted); font-weight: 600; }
+    .kpi-foot { font-size: 12px; color: var(--text-subtle); margin-top: 3px; }
+
+    .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 640px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th {
+      background: var(--surface-soft);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr.highlight-row td { background: var(--green-50); }
+    tr.locked-row td { opacity: 0.72; }
+
+    .pill-filter {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .pill-filter.active { background: var(--green-50); color: var(--green-700); border-color: var(--green-500); }
+
+    .reward-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+    }
+    .reward-emoji {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--surface-alt);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+    @media (max-width: 640px) { .podium { grid-template-columns: 1fr; } }
+    .podium-card {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      text-align: center;
+    }
+    .podium-1 { background: linear-gradient(180deg, rgba(251, 191, 36, 0.22), var(--surface)); border-color: rgba(245, 158, 11, 0.45); }
+    .podium-2 { background: linear-gradient(180deg, rgba(148, 163, 184, 0.22), var(--surface)); border-color: rgba(100, 116, 139, 0.35); }
+    .podium-3 { background: linear-gradient(180deg, rgba(217, 119, 6, 0.18), var(--surface)); border-color: rgba(180, 83, 9, 0.35); }
+
+    .voucher-ticket {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .voucher-ticket.used { opacity: 0.65; }
+
+    .progress-track { height: 9px; border-radius: var(--radius-pill); background: var(--surface-alt); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: var(--radius-pill); background: var(--green-500); transition: width 0.3s ease; }
+    .progress-fill.sky { background: var(--sky-600); }
+    .progress-fill.amber { background: var(--amber-500); }
+    .progress-fill.rose { background: var(--rose-500); }
+
+    .activity-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .activity-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+
+    /* ============================================================
+       MODALS & TOAST
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(10, 20, 16, 0.56);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-card.wide { max-width: 820px; }
+
+    .toast-host {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(360px, calc(100vw - 32px));
+    }
+    .toast {
+      background: #0f2419;
+      color: #fff;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      animation: slideUp 0.2s ease;
+    }
+    .toast.err { background: #4c0519; border-color: rgba(244, 63, 94, 0.55); }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ============================================================
+       PRINT SHEET (Cred Cards)
+       ============================================================ */
+    .print-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .print-card {
+      border: 1.5px solid #059669;
+      border-radius: 12px;
+      padding: 12px;
+      background: #fff;
+      color: #0f2419;
+      font-size: 12.5px;
+      page-break-inside: avoid;
+    }
+    @media print {
+      body * { visibility: hidden !important; }
+      #printArea, #printArea * { visibility: visible !important; }
+      #printArea {
+        position: fixed !important;
+        left: 0; top: 0;
+        width: 100%;
+        background: #fff;
+        padding: 14px;
+      }
+      .no-print { display: none !important; }
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      padding: 16px 0 28px;
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot"></div>
+
+  <!-- Generic reusable modal -->
+  <div id="genericModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card" id="genericModalCard">
+      <div class="row-between">
+        <h3 class="card-title" id="genericModalTitle">Thông báo</h3>
+        <button type="button" class="btn btn-outline btn-xs" data-action="close-modal" data-modal="genericModal">Đóng</button>
+      </div>
+      <div id="genericModalBody" class="stack-sm"></div>
+    </div>
+  </div>
+
+  <!-- Print credentials modal -->
+  <div id="printModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card wide">
+      <div class="row-between no-print">
+        <div>
+          <h3 class="card-title" id="printModalTitle">Phiếu tài khoản học sinh</h3>
+          <p class="card-sub">Sẵn sàng in A4 (khổ 2 cột) để phát cho lớp 12C5.</p>
+        </div>
+        <div class="row">
+          <button type="button" class="btn btn-primary btn-sm" data-action="do-print">In ngay</button>
+          <button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="printModal">Đóng</button>
+        </div>
+      </div>
+      <div id="printArea"></div>
+    </div>
+  </div>
+
+  <div id="toastHost" class="toast-host" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ============================================================
+         CONSTANTS & DEFAULT SEED DATA (GreenClass v8 — 12C5 Only)
+         ============================================================ */
+      const STORAGE_KEY = 'greenclass_v8_12c5_only';
+      const THEME_KEY = 'greenclass_v8_theme';
+      const RATE_VND = 50; // 1 Điểm Xanh (ĐX) = 50 VNĐ bảo chứng từ phế liệu thực
+      const ADMIN_PIN_DEFAULT = '1234';
+      const MAX_PHOTO_BYTES = 1800000;
+
+      const POINT_RATES = {
+        pet: { label: 'Chai nhựa PET', unit: 'chai', pts: 2, kgPerUnit: 0.025 },
+        can: { label: 'Lon nhôm', unit: 'lon', pts: 3, kgPerUnit: 0.015 },
+        paper: { label: 'Giấy vụn', unit: 'kg', pts: 40, kgPerUnit: 1.0 }
+      };
+
+      function buildDefaultState() {
+        return {
+          version: 8,
+          adminPin: ADMIN_PIN_DEFAULT,
+          session: { role: null, studentId: null },
+          slide9: {
+            studentsCount: 47,
+            petPerStudentWeek: 4,
+            petPriceVnd: 100,
+            paperKgPerStudentMonth: 0.6,
+            paperPriceVnd: 2000,
+            physicalRatioPct: 35,
+            avgCogsVnd: 8000,
+            sponsorVndMonth: 150000
+          },
+          students: [
+            // === DANH SÁCH THẬT LỚP 12C5 (47 HS — THPT Lê Trung Đình, NH 2026-2027, GVCN: Cô Chi - Tin) ===
+            // 10 tài khoản demo đối chứng (STT 1–10) + STT 42 (Tác giả / Hỗ trợ)
+            { id: 'HS12C501', name: 'Vũ Tùng Bách', cls: '12C5', dob: '26/12/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 290, tq: 165, locked: false, pet: 70, cans: 15, paperKg: 2.2 },
+            { id: 'HS12C502', name: 'Trần Bảo Bảo', cls: '12C5', dob: '28/09/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 240, tq: 150, locked: false, pet: 55, cans: 14, paperKg: 1.8 },
+            { id: 'HS12C503', name: 'Trần Thanh Bình', cls: '12C5', dob: '05/04/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 210, tq: 135, locked: false, pet: 48, cans: 10, paperKg: 1.8 },
+            { id: 'HS12C504', name: 'Đặng Xuân Đào', cls: '12C5', dob: '20/12/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo khóa PL', pw: '123456', pl: 40, tq: 280, locked: false, pet: 10, cans: 5, paperKg: 0.0 },
+            { id: 'HS12C505', name: 'Dương Tấn Điểm', cls: '12C5', dob: '19/01/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 190, tq: 120, locked: false, pet: 42, cans: 9, paperKg: 1.7 },
+            { id: 'HS12C506', name: 'Đồng Thanh Hào', cls: '12C5', dob: '10/10/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 150, tq: 115, locked: false, pet: 35, cans: 6, paperKg: 1.4 },
+            { id: 'HS12C507', name: 'Lê Duy Hậu', cls: '12C5', dob: '10/01/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 140, tq: 110, locked: false, pet: 30, cans: 7, paperKg: 1.3 },
+            { id: 'HS12C508', name: 'Lê Thanh Hoàng', cls: '12C5', dob: '22/08/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 120, tq: 90, locked: false, pet: 24, cans: 5, paperKg: 1.3 },
+            { id: 'HS12C509', name: 'Đỗ Quốc Huy', cls: '12C5', dob: '20/09/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Demo', pw: '123456', pl: 95, tq: 85, locked: false, pet: 20, cans: 4, paperKg: 0.9 },
+            { id: 'HS12C510', name: 'Nguyễn Thị Ngọc Huyền', cls: '12C5', dob: '18/10/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: 'Demo khóa TK', pw: '123456', pl: 80, tq: 70, locked: true, pet: 16, cans: 4, paperKg: 0.8 },
+            { id: 'HS12C511', name: 'Hồ Nguyên Hưng', cls: '12C5', dob: '20/11/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C512', name: 'Huỳnh Lan Hương', cls: '12C5', dob: '28/11/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C513', name: 'Hạ Thanh Khiêm', cls: '12C5', dob: '04/05/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C514', name: 'Võ Văn Khiếu', cls: '12C5', dob: '16/03/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C515', name: 'Huỳnh Đăng Khoa', cls: '12C5', dob: '15/06/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C516', name: 'Lê Quang Kiên', cls: '12C5', dob: '04/05/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C517', name: 'Trần Phạm Tuấn Kiệt', cls: '12C5', dob: '14/10/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C518', name: 'Trần Phước Lai', cls: '12C5', dob: '13/10/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C519', name: 'Lê Huỳnh Ngọc Liễu', cls: '12C5', dob: '03/06/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C520', name: 'Đỗ Nguyễn Hoàng Long', cls: '12C5', dob: '19/06/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C521', name: 'Võ Phi Long', cls: '12C5', dob: '13/11/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C522', name: 'Vũ Tất Hoàng Nam', cls: '12C5', dob: '26/04/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C523', name: 'Huỳnh Thanh Ngân', cls: '12C5', dob: '11/11/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C524', name: 'Đặng Ngọc Nghĩa', cls: '12C5', dob: '10/05/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C525', name: 'Nguyễn Lê Bảo Ngọc', cls: '12C5', dob: '18/08/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C526', name: 'Lê Phạm Thái Nguyên', cls: '12C5', dob: '26/05/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C527', name: 'Nguyễn Trọng Nhân', cls: '12C5', dob: '01/06/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C528', name: 'Nguyễn Hoàng Minh Nhất', cls: '12C5', dob: '05/04/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C529', name: 'Ngô Long Nhật', cls: '12C5', dob: '01/03/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C530', name: 'Lâm Ny Ny', cls: '12C5', dob: '02/01/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C531', name: 'Nguyễn Chu Ny', cls: '12C5', dob: '24/11/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C532', name: 'Chế Gia Phát', cls: '12C5', dob: '30/01/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C533', name: 'Huỳnh Kỳ Phong', cls: '12C5', dob: '08/01/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C534', name: 'Hứa Huỳnh Hòa Thanh Phong', cls: '12C5', dob: '09/02/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C535', name: 'Võ Hà Phương', cls: '12C5', dob: '14/08/2009', gender: 'Nữ', prevClass: 'TN1', note: 'Chuyển về · TN1', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C536', name: 'Nguyễn Trương Thanh Phương', cls: '12C5', dob: '22/02/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C537', name: 'Đặng Thảo Quỳnh', cls: '12C5', dob: '19/09/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C538', name: 'Nguyễn Thị Như Quỳnh', cls: '12C5', dob: '25/11/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C539', name: 'Nguyễn Võ Hương Quỳnh', cls: '12C5', dob: '26/01/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C540', name: 'Vy Ngọc Sang', cls: '12C5', dob: '14/12/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C541', name: 'Nguyễn Phúc Lâm Thao', cls: '12C5', dob: '13/11/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C542', name: 'Nguyễn Tấn Duy Thiên', cls: '12C5', dob: '27/01/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: 'Tác giả / Hỗ trợ', pw: '123456', pl: 360, tq: 140, locked: false, pet: 85, cans: 20, paperKg: 2.8 },
+            { id: 'HS12C543', name: 'Bùi Quang Tiến', cls: '12C5', dob: '29/08/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C544', name: 'Đỗ Thị Mỹ Trang', cls: '12C5', dob: '05/05/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C545', name: 'Võ Thị Minh Trâm', cls: '12C5', dob: '21/01/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C546', name: 'Nguyễn Anh Tuấn', cls: '12C5', dob: '30/08/2009', gender: 'Nam', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 },
+            { id: 'HS12C547', name: 'Bùi Hà Vy', cls: '12C5', dob: '03/06/2009', gender: 'Nữ', prevClass: 'Lớp 11B5', note: '', pw: '123456', pl: 0, tq: 0, locked: false, pet: 0, cans: 0, paperKg: 0 }
+          ],
+          rewards: [
+            { id: 'r1', name: 'Miễn 1 lần trực nhật', tier: 'privilege', icon: '🧹', cost: 80, cogs: 0, stock: 20, partner: 'Lớp 12C5', desc: 'Áp dụng trong 1 buổi học (báo trước lớp trưởng).', active: true },
+            { id: 'r2', name: 'Chọn chỗ ngồi ưu tiên 1 tuần', tier: 'privilege', icon: '💺', cost: 100, cogs: 0, stock: 15, partner: 'Lớp 12C5', desc: 'Ưu tiên vị trí đẹp trong 1 tuần học chính khóa.', active: true },
+            { id: 'r3', name: 'Cộng 2 điểm rèn luyện', tier: 'privilege', icon: '⭐', cost: 150, cogs: 0, stock: 30, partner: 'Đoàn trường', desc: 'Ghi nhận thi đua tuần cho phong trào Sống Xanh.', active: true },
+            { id: 'r4', name: 'Giấy khen Sống Xanh cấp lớp', tier: 'privilege', icon: '🏅', cost: 200, cogs: 0, stock: 25, partner: 'GVCN Cô Chi', desc: 'Tuyên dương cuối tháng trước tập thể 12C5.', active: true },
+            { id: 'r5', name: 'Căn-tin trường giảm 15%', tier: 'voucher', icon: '🍱', cost: 50, cogs: 0, stock: 40, partner: 'Căn-tin LTĐ', desc: 'Giảm 15% cho hóa đơn ăn sáng/trưa từ 15.000đ.', active: true },
+            { id: 'r6', name: 'Trà sữa Mây giảm 10%', tier: 'voucher', icon: '🧋', cost: 60, cogs: 0, stock: 35, partner: 'Trà sữa Mây', desc: 'Áp dụng mọi ly size M/L khi xuất trình mã.', active: true },
+            { id: 'r7', name: 'Nhà sách Tri Thức giảm 10%', tier: 'voucher', icon: '📚', cost: 70, cogs: 0, stock: 30, partner: 'NS Tri Thức', desc: 'Giảm 10% văn phòng phẩm và sách tham khảo.', active: true },
+            { id: 'r8', name: 'Tặng 1 phần topping ăn vặt', tier: 'voucher', icon: '🍡', cost: 90, cogs: 0, stock: 25, partner: 'Cổng trường LTĐ', desc: 'Đổi 1 phần topping kèm khi mua đồ uống.', active: true },
+            { id: 'r9', name: 'Gửi xe miễn phí 3 ngày', tier: 'voucher', icon: '🚲', cost: 110, cogs: 0, stock: 20, partner: 'Nhà xe trường', desc: 'Dành cho học sinh đi xe đạp hoặc xe đạp điện.', active: true },
+            { id: 'r10', name: 'Bút vỏ tre Eco', tier: 'physical', icon: '🖊️', cost: 140, cogs: 5000, stock: 30, partner: 'Quỹ Phế Liệu', desc: 'Bút bi thân tre khắc logo GreenClass.', active: true },
+            { id: 'r11', name: 'Sổ tay giấy tái chế A5', tier: 'physical', icon: '📓', cost: 220, cogs: 8000, stock: 20, partner: 'Quỹ Phế Liệu', desc: '100 trang giấy Kraft thân thiện môi trường.', active: true },
+            { id: 'r12', name: 'Túi vải canvas Sống Xanh', tier: 'physical', icon: '🛍️', cost: 260, cogs: 10000, stock: 15, partner: 'Quỹ Phế Liệu', desc: 'Túi dày bền dùng thay túi ni-lông khi đi chợ/học thêm.', active: true },
+            { id: 'r13', name: 'Bộ ống hút inox', tier: 'physical', icon: '🥤', cost: 300, cogs: 11000, stock: 18, partner: 'Quỹ Phế Liệu', desc: 'Gồm 2 ống hút, 1 cọ rửa và túi vải rút.', active: true },
+            { id: 'r14', name: 'Bình giữ nhiệt Eco 500ml', tier: 'physical', icon: '🧴', cost: 480, cogs: 20000, stock: 8, partner: 'Quỹ Phế Liệu', desc: 'Giữ nóng/lạnh 8h, hạn chế tối đa ly nhựa dùng 1 lần.', active: true }
+          ],
+          codes: [
+            { code: 'TRAM-XE', type: 'checkin', wallet: 'tq', value: 15, label: 'Check-in Xe đạp xanh', maxPerUser: 1, maxGlobal: 200, usedBy: ['HS12C504'], active: true },
+            { code: 'NO-LY-NHUA', type: 'checkin', wallet: 'tq', value: 20, label: 'Mang bình nước cá nhân', maxPerUser: 1, maxGlobal: 200, usedBy: [], active: true },
+            { code: 'GREEN-WEEK', type: 'checkin', wallet: 'pl', value: 30, label: 'Thưởng Tuần lễ Xanh 12C5', maxPerUser: 1, maxGlobal: 100, usedBy: [], active: true },
+            { code: 'GIAM10DX', type: 'discount', wallet: 'tq', value: 10, discountType: 'fixed', label: 'Mã ưu đãi giảm 10 ĐX khi đổi quà', maxPerUser: 1, maxGlobal: 100, usedBy: [], active: true }
+          ],
+          vouchers: [
+            { code: 'GC-12C5-4829', studentId: 'HS12C542', studentName: 'Nguyễn Tấn Duy Thiên', cls: '12C5', rewardId: 'r6', rewardName: 'Trà sữa Mây giảm 10%', tier: 'voucher', pointsPaid: 60, cogs: 0, status: 'unused', createdAt: '08:15 19/12/2026', usedAt: '' },
+            { code: 'GC-12C5-3104', studentId: 'HS12C501', studentName: 'Vũ Tùng Bách', cls: '12C5', rewardId: 'r10', rewardName: 'Bút vỏ tre Eco', tier: 'physical', pointsPaid: 140, cogs: 5000, status: 'used', createdAt: '09:30 18/12/2026', usedAt: '11:20 18/12/2026' }
+          ],
+          submissions: [
+            { id: 'sub1', studentId: 'HS12C503', studentName: 'Trần Thanh Bình', cls: '12C5', type: 'pet', qty: 12, label: '12 chai nhựa PET', points: 24, wallet: 'pl', status: 'pending', photo: '', note: 'Gom tại khu căn-tin giờ ra chơi (dữ liệu demo).', at: '09:10 19/12/2026' },
+            { id: 'sub2', studentId: 'HS12C502', studentName: 'Trần Bảo Bảo', cls: '12C5', type: 'paper', qty: 1.5, label: '1,5 kg giấy vụn', points: 60, wallet: 'pl', status: 'pending', photo: '', note: 'Vở cũ cuối học kỳ đã buộc gọn (dữ liệu demo).', at: '10:05 19/12/2026' }
+          ],
+          activities: [
+            { id: 'a1', studentId: 'HS12C542', text: 'Nộp 25 chai nhựa PET tại trạm 12C5', delta: '+50 ĐX PL', wallet: 'pl', at: '07:45 19/12/2026' },
+            { id: 'a2', studentId: 'HS12C542', text: 'Đổi Trà sữa Mây giảm 10% (GC-12C5-4829)', delta: '-60 ĐX', wallet: 'tq', at: '08:15 19/12/2026' },
+            { id: 'a3', studentId: 'HS12C504', text: 'Check-in trạm TRAM-XE (Xe đạp xanh)', delta: '+15 ĐX TQ', wallet: 'tq', at: '07:12 19/12/2026' }
+          ]
+        };
+      }
+
+      /* ============================================================
+         RUNTIME UI STATE
+         ============================================================ */
+      let state = loadState();
+      let authMode = 'student';
+      let currentTab = 'overview';
+      let shopTierFilter = 'all';
+      let shopSearch = '';
+      let adminStudentSearch = '';
+      let adminStudentFilter = 'all';
+      let adminSubFilter = 'pending';
+      let voucherSearch = '';
+      let pendingPhotoDataUrl = '';
+      let redeemDraft = { rewardId: null, promoCode: '' };
+
+      /* ============================================================
+         SAFE HELPERS (Storage, Formatting, Vietnamese Normalization)
+         ============================================================ */
+      function normalizeVN(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtNum(n) {
+        const val = Number(n) || 0;
+        return val.toLocaleString('vi-VN');
+      }
+
+      function fmtVnd(n) {
+        return fmtNum(Math.round(Number(n) || 0)) + ' đ';
+      }
+
+      function nowLabel() {
+        const d = new Date();
+        const pad = (x) => String(x).padStart(2, '0');
+        return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' +
+          pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return buildDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.students) || parsed.students.length === 0) {
+            return buildDefaultState();
+          }
+          // Merge missing top-level collections safely
+          const def = buildDefaultState();
+          parsed.rewards = Array.isArray(parsed.rewards) ? parsed.rewards : def.rewards;
+          parsed.codes = Array.isArray(parsed.codes) ? parsed.codes : def.codes;
+          parsed.vouchers = Array.isArray(parsed.vouchers) ? parsed.vouchers : def.vouchers;
+          parsed.submissions = Array.isArray(parsed.submissions) ? parsed.submissions : def.submissions;
+          parsed.activities = Array.isArray(parsed.activities) ? parsed.activities : def.activities;
+          parsed.slide9 = parsed.slide9 && typeof parsed.slide9 === 'object' ? Object.assign({}, def.slide9, parsed.slide9) : def.slide9;
+          parsed.session = parsed.session && typeof parsed.session === 'object' ? parsed.session : { role: null, studentId: null };
+          parsed.adminPin = parsed.adminPin || ADMIN_PIN_DEFAULT;
+
+          // Migrate known 12C5 naming consistency updates
+          parsed.students.forEach((s) => {
+            if (s.id === 'HS12C535' && s.note === 'Chuyển trường') s.note = 'Chuyển về · TN1';
+            if (s.id === 'HS12C513' && normalizeVN(s.name) === 'ha thanh kiem') s.name = 'Hạ Thanh Khiêm';
+            if (s.id === 'HS12C534') s.name = 'Hứa Huỳnh Hòa Thanh Phong';
+            if (s.id === 'HS12C536') s.name = 'Nguyễn Trương Thanh Phương';
+          });
+          return parsed;
+        } catch (err) {
+          console.warn('Không đọc được dữ liệu lưu trữ, dùng mặc định:', err);
+          return buildDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Không lưu được dữ liệu (có thể vượt dung lượng):', err);
+          showToast('Bộ nhớ trình duyệt gần đầy — thử bỏ ảnh quá lớn!', true);
+        }
+      }
+
+      function applyTheme(theme) {
+        const t = theme === 'dark' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem(THEME_KEY, t); } catch (e) { /* ignore */ }
+      }
+
+      function initTheme() {
+        try {
+          const saved = localStorage.getItem(THEME_KEY);
+          if (saved === 'dark' || saved === 'light') {
+            applyTheme(saved);
+            return;
+          }
+        } catch (e) { /* ignore */ }
+        applyTheme('light');
+      }
+
+      function isAdmin() {
+        return state.session && state.session.role === 'admin';
+      }
+
+      function getCurrentStudent() {
+        if (!state.session || state.session.role !== 'student') return null;
+        return state.students.find((s) => s.id === state.session.studentId) || null;
+      }
+
+      function showToast(msg, isError) {
+        const host = document.getElementById('toastHost');
+        if (!host) return;
+        const el = document.createElement('div');
+        el.className = 'toast' + (isError ? ' err' : '');
+        el.textContent = msg;
+        host.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function showGenericModal(title, bodyHtml, isWide) {
+        const modal = document.getElementById('genericModal');
+        const card = document.getElementById('genericModalCard');
+        const titleEl = document.getElementById('genericModalTitle');
+        const bodyEl = document.getElementById('genericModalBody');
+        if (!modal || !titleEl || !bodyEl || !card) return;
+        titleEl.textContent = title;
+        bodyEl.innerHTML = bodyHtml;
+        card.classList.toggle('wide', Boolean(isWide));
+        modal.classList.remove('hidden');
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id || 'genericModal');
+        if (el) el.classList.add('hidden');
+      }
+
+      function generateVoucherCode(cls) {
+        const rand = Math.floor(1000 + Math.random() * 9000);
+        const code = 'GC-' + String(cls || '12C5').toUpperCase() + '-' + rand;
+        if (state.vouchers.some((v) => v.code === code)) {
+          return 'GC-' + String(cls || '12C5').toUpperCase() + '-' + Math.floor(1000 + Math.random() * 9000);
+        }
+        return code;
+      }
+
+      function tierBadge(tier) {
+        if (tier === 'privilege') return '<span class="badge badge-violet">Đặc quyền</span>';
+        if (tier === 'voucher') return '<span class="badge badge-sky">Voucher đối tác</span>';
+        return '<span class="badge badge-amber">Vật lý · ≥50% PL</span>';
+      }
+
+      function noteBadge(note) {
+        if (!note) return '';
+        const n = normalizeVN(note);
+        if (n.includes('chuyen')) return '<span class="badge badge-sky">' + esc(note) + '</span>';
+        if (n.includes('tac gia')) return '<span class="badge badge-green">' + esc(note) + '</span>';
+        if (n.includes('khoa tk')) return '<span class="badge badge-rose">' + esc(note) + '</span>';
+        if (n.includes('khoa pl')) return '<span class="badge badge-amber">' + esc(note) + '</span>';
+        return '<span class="badge badge-gray">' + esc(note) + '</span>';
+      }
+
+      function getUserCodeUses(codeObj, studentId) {
+        if (!codeObj || !Array.isArray(codeObj.usedBy)) return 0;
+        return codeObj.usedBy.filter((id) => id === studentId).length;
+      }
+
+      function calcTotals() {
+        let totalPL = 0;
+        let totalTQ = 0;
+        let totalPet = 0;
+        let totalCans = 0;
+        let totalPaper = 0;
+        let lockedCount = 0;
+        state.students.forEach((s) => {
+          totalPL += Number(s.pl) || 0;
+          totalTQ += Number(s.tq) || 0;
+          totalPet += Number(s.pet) || 0;
+          totalCans += Number(s.cans) || 0;
+          totalPaper += Number(s.paperKg) || 0;
+          if (s.locked) lockedCount += 1;
+        });
+        const totalDX = totalPL + totalTQ;
+        const fundVnd = totalPL * RATE_VND;
+        const cogsUsed = state.vouchers.reduce((sum, v) => sum + (Number(v.cogs) || 0), 0);
+        const wasteKg = totalPet * POINT_RATES.pet.kgPerUnit + totalCans * POINT_RATES.can.kgPerUnit + totalPaper;
+        const co2Kg = wasteKg * 1.45;
+        return {
+          count: state.students.length,
+          activeCount: state.students.length - lockedCount,
+          lockedCount,
+          totalPL,
+          totalTQ,
+          totalDX,
+          totalPet,
+          totalCans,
+          totalPaper,
+          wasteKg,
+          co2Kg,
+          fundVnd,
+          cogsUsed,
+          netFundVnd: fundVnd - cogsUsed,
+          pendingSubs: state.submissions.filter((x) => x.status === 'pending').length
+        };
+      }
+
+      function getFilteredStudents() {
+        const q = normalizeVN(adminStudentSearch);
+        return state.students.filter((s) => {
+          if (adminStudentFilter === 'active' && s.locked) return false;
+          if (adminStudentFilter === 'locked' && !s.locked) return false;
+          if (adminStudentFilter === 'demo' && ((Number(s.pl) || 0) + (Number(s.tq) || 0) <= 0)) return false;
+          if (adminStudentFilter === 'transfer' && !normalizeVN(s.note).includes('chuyen')) return false;
+          if (!q) return true;
+          const hay = normalizeVN([s.id, s.name, s.dob, s.gender, s.prevClass, s.note].join(' '));
+          return hay.includes(q);
+        });
+      }
+
+      function getSortedRanking() {
+        return state.students.slice().sort((a, b) => {
+          const ta = (Number(a.pl) || 0) + (Number(a.tq) || 0);
+          const tb = (Number(b.pl) || 0) + (Number(b.tq) || 0);
+          if (tb !== ta) return tb - ta;
+          if ((Number(b.pl) || 0) !== (Number(a.pl) || 0)) return (Number(b.pl) || 0) - (Number(a.pl) || 0);
+          return String(a.id).localeCompare(String(b.id));
+        });
+      }
+
+      function calcRedeemCost(reward, student, promoRaw) {
+        const cleanPromo = String(promoRaw || '').trim().toUpperCase();
+        let discount = 0;
+        let promoObj = null;
+        let promoError = '';
+
+        if (cleanPromo) {
+          const found = state.codes.find((c) => c.code.toUpperCase() === cleanPromo);
+          if (!found) {
+            promoError = 'Không tìm thấy mã ưu đãi "' + cleanPromo + '".';
+          } else if (!found.active) {
+            promoError = 'Mã "' + cleanPromo + '" đang tạm ngưng.';
+          } else if (found.type !== 'discount') {
+            promoError = 'Mã "' + cleanPromo + '" là mã check-in tích điểm (hãy nhập ở mục Tích điểm).';
+          } else if ((found.usedBy || []).length >= (Number(found.maxGlobal) || 9999)) {
+            promoError = 'Mã "' + cleanPromo + '" đã hết lượt toàn trường.';
+          } else if (getUserCodeUses(found, student.id) >= (Number(found.maxPerUser) || 1)) {
+            promoError = 'Bạn đã dùng hết lượt mã "' + cleanPromo + '".';
+          } else {
+            promoObj = found;
+            if (found.discountType === 'percent') {
+              discount = Math.floor((reward.cost * (Number(found.value) || 0)) / 100);
+            } else {
+              discount = Math.min(reward.cost, Number(found.value) || 0);
+            }
+          }
+        }
+
+        const finalCost = Math.max(0, reward.cost - discount);
+        const totalBal = (Number(student.pl) || 0) + (Number(student.tq) || 0);
+        const minPL = reward.tier === 'physical' ? Math.ceil(finalCost * 0.5) : 0;
+        const plBal = Number(student.pl) || 0;
+        const tqBal = Number(student.tq) || 0;
+
+        let plPay = 0;
+        let tqPay = 0;
+        if (reward.tier === 'physical') {
+          plPay = Math.min(plBal, minPL);
+          const rem = Math.max(0, finalCost - plPay);
+          tqPay = Math.min(tqBal, rem);
+          const remAfterTq = rem - tqPay;
+          if (remAfterTq > 0) plPay += remAfterTq;
+        } else {
+          // Ưu tiên trừ Ví Thói Quen trước để bảo toàn Ví Phế Liệu cho quà vật lý
+          tqPay = Math.min(tqBal, finalCost);
+          plPay = Math.max(0, finalCost - tqPay);
+        }
+
+        const enoughTotal = totalBal >= finalCost;
+        const enoughPL = plBal >= minPL;
+        const canRedeem = reward.active && reward.stock > 0 && enoughTotal && enoughPL && !promoError;
+
+        return {
+          finalCost,
+          discount,
+          promoObj,
+          promoError,
+          minPL,
+          plPay,
+          tqPay,
+          enoughTotal,
+          enoughPL,
+          canRedeem,
+          plShortfall: Math.max(0, minPL - plBal),
+          totalShortfall: Math.max(0, finalCost - totalBal)
+        };
+      }
+
+      /* ============================================================
+         SVG ICON & CHART HELPERS
+         ============================================================ */
+      function leafLogoSvg() {
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>';
+      }
+
+      function renderMiniStackedBarChart(studentsList) {
+        const top = studentsList.slice(0, 8);
+        const maxVal = Math.max(100, ...top.map((s) => (Number(s.pl) || 0) + (Number(s.tq) || 0)));
+        return '<div class="stack-sm">' + top.map((s) => {
+          const pl = Number(s.pl) || 0;
+          const tq = Number(s.tq) || 0;
+          const sum = pl + tq;
+          const wPL = (pl / maxVal) * 100;
+          const wTQ = (tq / maxVal) * 100;
+          const shortName = s.name.split(' ').slice(-2).join(' ');
+          return (
+            '<div style="display:grid; grid-template-columns:108px 1fr 78px; gap:10px; align-items:center; font-size:12.5px;">' +
+              '<div style="font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="' + esc(s.name) + '">' + esc(shortName) + '</div>' +
+              '<div style="height:14px; border-radius:999px; background:var(--surface-alt); overflow:hidden; display:flex;">' +
+                '<div style="width:' + wPL.toFixed(1) + '%; background:var(--green-500);" title="Ví PL: ' + pl + '"></div>' +
+                '<div style="width:' + wTQ.toFixed(1) + '%; background:var(--sky-600);" title="Ví TQ: ' + tq + '"></div>' +
+              '</div>' +
+              '<div style="text-align:right; font-weight:700; color:var(--text-muted);">' + fmtNum(sum) + ' ĐX</div>' +
+            '</div>'
+          );
+        }).join('') +
+        '<div class="row" style="font-size:11.5px; color:var(--text-muted); margin-top:6px;">' +
+          '<span class="row" style="gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--green-500);display:inline-block;"></span>Ví Phế Liệu (PL)</span>' +
+          '<span class="row" style="gap:5px;"><span style="width:10px;height:10px;border-radius:3px;background:var(--sky-600);display:inline-block;"></span>Ví Thói Quen (TQ)</span>' +
+        '</div></div>';
+      }
+
+      /* ============================================================
+         RENDER: AUTH SCREEN
+         ============================================================ */
+      function renderAuth() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return (
+          '<div class="auth-wrap">' +
+            '<div class="auth-shell">' +
+              '<div class="auth-hero">' +
+                '<div class="stack">' +
+                  '<div class="row-between">' +
+                    '<div class="brand-mark"><span class="brand-icon">' + leafLogoSvg() + '</span>GreenClass v8</div>' +
+                    '<span class="badge" style="background:rgba(255,255,255,0.2);color:#fff;border:1px solid rgba(255,255,255,0.28);">SV_STARTUP 9</span>' +
+                  '</div>' +
+                  '<div style="margin-top:10px;">' +
+                    '<h1 style="margin:0; font-size:28px; line-height:1.18; letter-spacing:-0.02em;">Sống Xanh có bảo chứng tài chính — Thí điểm Lớp 12C5</h1>' +
+                    '<p style="margin:12px 0 0; font-size:14px; color:rgba(255,255,255,0.88);">THPT Lê Trung Đình · Năm học 2026–2027 · GVCN: Cô Chi (Tin). Dữ liệu chính thức <strong>47 học sinh lớp 12C5</strong> (đã loại bỏ hoàn toàn 12C1/12C2 cũ).</p>' +
+                  '</div>' +
+                  '<div class="grid-2" style="gap:10px; margin-top:6px;">' +
+                    '<div class="wallet-mini-box"><div style="font-size:11.5px;opacity:0.84;">Ví Phế Liệu (PL)</div><div style="font-size:17px;font-weight:800;margin-top:2px;">1 ĐX = 50 VNĐ</div></div>' +
+                    '<div class="wallet-mini-box"><div style="font-size:11.5px;opacity:0.84;">Khóa quà vật lý</div><div style="font-size:17px;font-weight:800;margin-top:2px;">Tối thiểu 50% PL</div></div>' +
+                  '</div>' +
+                '</div>' +
+                '<div style="font-size:12.5px; color:rgba(255,255,255,0.82); position:relative; z-index:1;">Chống lạm phát điểm thưởng · Minh bạch duyệt minh chứng · Báo cáo Slide 9 thời gian thực.</div>' +
+              '</div>' +
+
+              '<div class="auth-panel">' +
+                '<div class="row-between">' +
+                  '<div>' +
+                    '<h2 style="margin:0; font-size:20px; font-weight:800;">Đăng nhập hệ thống</h2>' +
+                    '<p class="card-sub">Gõ mã HS hoặc họ tên không dấu đều được.</p>' +
+                  '</div>' +
+                  '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-theme">' + (isDark ? 'Sáng' : 'Tối') + '</button>' +
+                '</div>' +
+
+                '<div class="segmented" role="tablist">' +
+                  '<button type="button" class="' + (authMode === 'student' ? 'active' : '') + '" data-action="set-auth-mode" data-mode="student">Học sinh</button>' +
+                  '<button type="button" class="' + (authMode === 'admin' ? 'active' : '') + '" data-action="set-auth-mode" data-mode="admin">Admin / Đoàn trường</button>' +
+                '</div>' +
+
+                '<form id="loginForm" class="stack-sm">' +
+                  '<div class="field">' +
+                    '<label class="label" for="loginIdInput">' + (authMode === 'admin' ? 'Tài khoản quản trị' : 'Mã học sinh hoặc Họ tên') + '</label>' +
+                    '<input id="loginIdInput" class="input" type="text" placeholder="' + (authMode === 'admin' ? 'admin' : 'VD: HS12C542 hoặc ha thanh khiem') + '" value="' + (authMode === 'admin' ? 'admin' : '') + '" autocomplete="username" required />' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<label class="label" for="loginPwInput">' + (authMode === 'admin' ? 'Mã PIN quản trị' : 'Mật khẩu') + '</label>' +
+                    '<input id="loginPwInput" class="input" type="password" placeholder="' + (authMode === 'admin' ? 'Mặc định demo: 1234' : 'Mặc định: 123456') + '" autocomplete="current-password" required />' +
+                  '</div>' +
+                  '<div id="loginErrorBox" class="error-box hidden"></div>' +
+                  '<button type="submit" class="btn btn-primary" style="width:100%;">Đăng nhập ngay</button>' +
+                '</form>' +
+
+                '<div class="card-soft stack-sm">' +
+                  '<div class="row-between">' +
+                    '<span style="font-size:12px; font-weight:700; color:var(--text-muted);">Đăng nhập nhanh (Demo 12C5)</span>' +
+                    '<button type="button" class="btn btn-outline btn-xs" data-action="open-support">Quên MK / Hỗ trợ</button>' +
+                  '</div>' +
+                  '<button type="button" class="demo-chip" data-action="demo-login" data-mode="student" data-id="HS12C542" data-pw="123456">' +
+                    '<span><strong>HS12C542</strong> · Nguyễn Tấn Duy Thiên (12C5)</span>' +
+                    '<span class="badge badge-green">500 ĐX (#1)</span>' +
+                  '</button>' +
+                  '<button type="button" class="demo-chip" data-action="demo-login" data-mode="student" data-id="HS12C504" data-pw="123456">' +
+                    '<span><strong>HS12C504</strong> · Đặng Xuân Đào (12C5)</span>' +
+                    '<span class="badge badge-amber">Khóa ≥50% PL</span>' +
+                  '</button>' +
+                  '<button type="button" class="demo-chip" data-action="demo-login" data-mode="admin" data-id="admin" data-pw="1234">' +
+                    '<span><strong>admin</strong> · Quản trị Đoàn trường (PIN 1234)</span>' +
+                    '<span class="badge badge-sky">Toàn quyền</span>' +
+                  '</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* ============================================================
+         RENDER: TOPBAR & TABS
+         ============================================================ */
+      function renderTopbar(userLabel, subLabel, tabs) {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        return (
+          '<header class="topbar">' +
+            '<div class="container">' +
+              '<div class="topbar-inner">' +
+                '<div class="row" style="gap:10px;">' +
+                  '<span class="brand-icon-green">' + leafLogoSvg() + '</span>' +
+                  '<div>' +
+                    '<div style="font-weight:800; font-size:15.5px; letter-spacing:-0.01em;">GreenClass v8 <span class="badge badge-green" style="margin-left:4px;">12C5</span></div>' +
+                    '<div style="font-size:12px; color:var(--text-muted);">' + esc(subLabel) + '</div>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="row" style="gap:8px;">' +
+                  '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-theme">' + (isDark ? 'Sáng' : 'Tối') + '</button>' +
+                  (isAdmin()
+                    ? '<span class="badge badge-sky">' + esc(userLabel) + '</span>'
+                    : '<button type="button" class="btn btn-soft btn-xs" data-action="open-profile">' + esc(userLabel) + '</button>'
+                  ) +
+                  '<button type="button" class="btn btn-outline btn-xs" data-action="logout">Đăng xuất</button>' +
+                '</div>' +
+              '</div>' +
+              '<nav class="tabbar" aria-label="Điều hướng chính">' +
+                tabs.map((t) => (
+                  '<button type="button" class="tab-btn ' + (currentTab === t.id ? 'active' : '') + '" data-action="switch-tab" data-tab="' + t.id + '">' +
+                    esc(t.label) + (t.badge ? ' <span class="badge ' + (currentTab === t.id ? 'badge-gray' : 'badge-amber') + '">' + esc(t.badge) + '</span>' : '') +
+                  '</button>'
+                )).join('') +
+              '</nav>' +
+            '</div>' +
+          '</header>'
+        );
+      }
+
+      /* ============================================================
+         RENDER: STUDENT VIEWS
+         ============================================================ */
+      function renderStudentOverview(s) {
+        const pl = Number(s.pl) || 0;
+        const tq = Number(s.tq) || 0;
+        const total = pl + tq;
+        const plPct = total > 0 ? Math.round((pl / total) * 100) : 0;
+        const tqPct = total > 0 ? 100 - plPct : 0;
+        const ranking = getSortedRanking();
+        const myRank = ranking.findIndex((x) => x.id === s.id) + 1;
+        const myActs = state.activities.filter((a) => a.studentId === s.id).slice(0, 6);
+        const wasteKg = (Number(s.pet) || 0) * POINT_RATES.pet.kgPerUnit + (Number(s.cans) || 0) * POINT_RATES.can.kgPerUnit + (Number(s.paperKg) || 0);
+        const pendingMine = state.submissions.filter((x) => x.studentId === s.id && x.status === 'pending').length;
+        const unusedVouchers = state.vouchers.filter((v) => v.studentId === s.id && v.status === 'unused').length;
+
+        return (
+          '<div class="stack">' +
+            '<div class="hero-wallet">' +
+              '<div class="row-between" style="position:relative; z-index:1;">' +
+                '<div>' +
+                  '<div class="muted-light">Xin chào, <strong>' + esc(s.name) + '</strong> (' + esc(s.id) + ')</div>' +
+                  '<div class="hero-score">' + fmtNum(total) + ' ĐX</div>' +
+                  '<div class="hero-subscore">Hạng #' + myRank + ' / ' + state.students.length + ' · Lớp ' + esc(s.cls) + ' · Quỹ PL bảo chứng: <strong>' + fmtVnd(pl * RATE_VND) + '</strong></div>' +
+                '</div>' +
+                '<div class="row">' +
+                  '<button type="button" class="btn btn-light btn-sm" data-action="switch-tab" data-tab="submit">+ Tích điểm</button>' +
+                  '<button type="button" class="btn btn-light btn-sm" data-action="switch-tab" data-tab="shop">Đổi quà</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="wallet-bar-track">' +
+                '<div class="wallet-bar-pl" style="width:' + plPct + '%;"></div>' +
+                '<div class="wallet-bar-tq" style="width:' + tqPct + '%;"></div>' +
+              '</div>' +
+              '<div class="row-between" style="font-size:12px; opacity:0.9;">' +
+                '<span>Ví Phế Liệu (PL): ' + plPct + '%</span>' +
+                '<span>Ví Thói Quen (TQ): ' + tqPct + '%</span>' +
+              '</div>' +
+              '<div class="wallet-mini-grid">' +
+                '<div class="wallet-mini-box">' +
+                  '<div class="muted-light">Ví Phế Liệu (PL) — Đổi được mọi quà</div>' +
+                  '<div style="font-size:21px; font-weight:800; margin-top:2px;">' + fmtNum(pl) + ' ĐX</div>' +
+                  '<div style="font-size:12px; opacity:0.86;">≈ ' + fmtVnd(pl * RATE_VND) + ' tiền bán phế liệu</div>' +
+                '</div>' +
+                '<div class="wallet-mini-box">' +
+                  '<div class="muted-light">Ví Thói Quen (TQ) — Đổi đặc quyền &amp; voucher</div>' +
+                  '<div style="font-size:21px; font-weight:800; margin-top:2px;">' + fmtNum(tq) + ' ĐX</div>' +
+                  '<div style="font-size:12px; opacity:0.86;">Không rút quỹ tiền mặt</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-4">' +
+              '<div class="card"><div class="kpi-label">Chai nhựa PET</div><div class="kpi-value">' + fmtNum(s.pet) + '</div><div class="kpi-foot">+2 ĐX PL / chai</div></div>' +
+              '<div class="card"><div class="kpi-label">Lon nhôm</div><div class="kpi-value">' + fmtNum(s.cans) + '</div><div class="kpi-foot">+3 ĐX PL / lon</div></div>' +
+              '<div class="card"><div class="kpi-label">Giấy vụn</div><div class="kpi-value">' + (Number(s.paperKg) || 0).toFixed(1).replace('.', ',') + ' kg</div><div class="kpi-foot">+40 ĐX PL / kg</div></div>' +
+              '<div class="card"><div class="kpi-label">Rác đã tái chế</div><div class="kpi-value">' + wasteKg.toFixed(2).replace('.', ',') + ' kg</div><div class="kpi-foot">' + pendingMine + ' phiếu chờ duyệt · ' + unusedVouchers + ' voucher</div></div>' +
+            '</div>' +
+
+            '<div class="grid-2">' +
+              '<div class="card stack-sm">' +
+                '<div class="row-between"><h3 class="card-title">Lịch sử hoạt động gần đây</h3><span class="badge badge-gray">' + myActs.length + ' mục</span></div>' +
+                (myActs.length === 0
+                  ? '<p class="card-sub">Chưa có giao dịch nào. Hãy nộp minh chứng phế liệu hoặc nhập mã check-in nhé!</p>'
+                  : '<div>' + myActs.map((a) => (
+                      '<div class="activity-item">' +
+                        '<div><div style="font-weight:600;">' + esc(a.text) + '</div><div style="font-size:11.5px; color:var(--text-subtle);">' + esc(a.at) + '</div></div>' +
+                        '<span class="badge ' + (a.delta.startsWith('+') ? (a.wallet === 'pl' ? 'badge-green' : 'badge-sky') : 'badge-amber') + '">' + esc(a.delta) + '</span>' +
+                      '</div>'
+                    )).join('') + '</div>'
+                ) +
+              '</div>' +
+
+              '<div class="card stack-sm">' +
+                '<div class="row-between"><h3 class="card-title">Quy tắc Ví Kép (Chống lạm phát)</h3><span class="badge badge-green">Bền vững</span></div>' +
+                '<p class="card-sub">Để quỹ phế liệu của lớp không bao giờ bị âm:</p>' +
+                '<div class="card-soft" style="font-size:13px;">' +
+                  '<strong>1. Quà vật lý</strong> (bút tre, sổ tay, ống hút inox, bình nước…) bắt buộc trả <strong>tối thiểu 50% từ Ví Phế Liệu (PL)</strong>.' +
+                '</div>' +
+                '<div class="card-soft" style="font-size:13px;">' +
+                  '<strong>2. Đặc quyền &amp; Voucher đối tác</strong> (miễn trực nhật, giảm giá căn-tin, trà sữa…) đổi tự do bằng <strong>Ví Thói Quen (TQ)</strong>.' +
+                '</div>' +
+                '<div class="card-soft" style="font-size:13px;">' +
+                  'Hiện bạn có thể đổi quà vật lý tối đa <strong>' + fmtNum(pl * 2) + ' ĐX</strong> (nếu đủ Ví TQ bù nửa còn lại).' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderStudentSubmit(s) {
+        const mySubs = state.submissions.filter((x) => x.studentId === s.id).slice(0, 6);
+        const activeCheckins = state.codes.filter((c) => c.active && c.type === 'checkin');
+        return (
+          '<div class="grid-2">' +
+            '<div class="card stack-sm">' +
+              '<div><h3 class="card-title">Nộp minh chứng phế liệu (Ví PL)</h3><p class="card-sub">Phiếu gửi sẽ chuyển cho Đoàn trường / Admin duyệt để cộng điểm vào Ví PL.</p></div>' +
+              '<form id="submitProofForm" class="stack-sm">' +
+                '<div class="field">' +
+                  '<label class="label" for="proofType">Loại phế liệu</label>' +
+                  '<select id="proofType" class="select">' +
+                    '<option value="pet">Chai nhựa PET (+2 ĐX PL / chai)</option>' +
+                    '<option value="can">Lon nhôm (+3 ĐX PL / lon)</option>' +
+                    '<option value="paper">Giấy vụn (+40 ĐX PL / kg)</option>' +
+                  '</select>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="label" for="proofQty">Số lượng (chai / lon / kg)</label>' +
+                  '<input id="proofQty" class="input" type="number" step="0.5" min="0.5" max="500" value="10" required />' +
+                  '<div id="proofEstimate" style="font-size:12.5px; font-weight:700; color:var(--green-700);">Dự kiến: +20 ĐX PL (≈ 1.000 đ)</div>' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="label" for="proofPhoto">Ảnh minh chứng (tùy chọn)</label>' +
+                  '<input id="proofPhoto" class="input" type="file" accept="image/*" />' +
+                  (pendingPhotoDataUrl ? '<img src="' + pendingPhotoDataUrl + '" class="photo-preview" alt="Xem trước ảnh minh chứng" />' : '') +
+                '</div>' +
+                '<div class="field">' +
+                  '<label class="label" for="proofNote">Ghi chú địa điểm / giờ nộp</label>' +
+                  '<input id="proofNote" class="input" type="text" placeholder="VD: Đã nộp tại góc xanh 12C5 giờ ra chơi" />' +
+                '</div>' +
+                '<button type="submit" class="btn btn-primary">Gửi phiếu duyệt</button>' +
+              '</form>' +
+              '<div class="stack-sm" style="margin-top:6px;">' +
+                '<div style="font-size:12.5px; font-weight:700; color:var(--text-muted);">Phiếu gần đây của bạn</div>' +
+                (mySubs.length === 0
+                  ? '<div style="font-size:12.5px; color:var(--text-subtle);">Chưa gửi phiếu nào.</div>'
+                  : mySubs.map((sub) => (
+                      '<div class="card-soft row-between" style="padding:10px 12px; font-size:12.5px;">' +
+                        '<div><strong>' + esc(sub.label) + '</strong> (+' + sub.points + ' PL)<div style="color:var(--text-subtle); font-size:11.5px;">' + esc(sub.at) + '</div></div>' +
+                        '<span class="badge ' + (sub.status === 'approved' ? 'badge-green' : sub.status === 'rejected' ? 'badge-rose' : 'badge-amber') + '">' +
+                          (sub.status === 'approved' ? 'Đã duyệt' : sub.status === 'rejected' ? 'Từ chối' : 'Chờ duyệt') +
+                        '</span>' +
+                      '</div>'
+                    )).join('')
+                ) +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-sm">' +
+              '<div><h3 class="card-title">Nhập mã Check-in / Sự kiện xanh</h3><p class="card-sub">Dùng mã QR trạm đặt tại nhà xe, căn-tin hoặc mã sự kiện do GVCN / Admin phát.</p></div>' +
+              '<form id="checkinForm" class="stack-sm">' +
+                '<div class="field">' +
+                  '<label class="label" for="checkinInput">Mã sự kiện</label>' +
+                  '<input id="checkinInput" class="input" type="text" placeholder="VD: TRAM-XE, NO-LY-NHUA..." style="text-transform:uppercase;" required />' +
+                '</div>' +
+                '<button type="submit" class="btn btn-primary">Áp dụng mã nhận điểm</button>' +
+              '</form>' +
+              '<div class="stack-sm" style="margin-top:6px;">' +
+                '<div style="font-size:12.5px; font-weight:700; color:var(--text-muted);">Mã đang mở (bấm để điền nhanh)</div>' +
+                activeCheckins.map((c) => {
+                  const used = getUserCodeUses(c, s.id) >= (Number(c.maxPerUser) || 1);
+                  return (
+                    '<button type="button" class="demo-chip" data-action="fill-checkin" data-code="' + esc(c.code) + '"' + (used ? ' disabled' : '') + '>' +
+                      '<span><code>' + esc(c.code) + '</code> · ' + esc(c.label) + '</span>' +
+                      '<span class="badge ' + (used ? 'badge-gray' : (c.wallet === 'pl' ? 'badge-green' : 'badge-sky')) + '">' + (used ? 'Đã dùng' : ('+' + c.value + ' ' + c.wallet.toUpperCase())) + '</span>' +
+                    '</button>'
+                  );
+                }).join('') +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderStudentShop(s) {
+        const pl = Number(s.pl) || 0;
+        const tq = Number(s.tq) || 0;
+        const total = pl + tq;
+        const q = normalizeVN(shopSearch);
+        const list = state.rewards.filter((r) => {
+          if (!r.active) return false;
+          if (shopTierFilter !== 'all' && r.tier !== shopTierFilter) return false;
+          if (q && !normalizeVN(r.name + ' ' + r.partner + ' ' + r.desc).includes(q)) return false;
+          return true;
+        });
+
+        return (
+          '<div class="stack">' +
+            '<div class="card row-between">' +
+              '<div>' +
+                '<h2 class="card-title">Kho quà Sống Xanh</h2>' +
+                '<p class="card-sub">Số dư hiện tại: <strong>' + fmtNum(pl) + ' PL</strong> + <strong>' + fmtNum(tq) + ' TQ</strong> = <strong>' + fmtNum(total) + ' ĐX</strong></p>' +
+              '</div>' +
+              '<div class="row">' +
+                '<input id="shopSearchInput" class="input" style="width:200px; padding:7px 10px; font-size:13px;" type="text" placeholder="Tìm quà..." value="' + esc(shopSearch) + '" />' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="row">' +
+              [['all', 'Tất cả'], ['privilege', 'Đặc quyền'], ['voucher', 'Voucher đối tác'], ['physical', 'Vật lý (≥50% PL)']].map((p) => (
+                '<button type="button" class="pill-filter ' + (shopTierFilter === p[0] ? 'active' : '') + '" data-action="set-shop-tier" data-tier="' + p[0] + '">' + p[1] + '</button>'
+              )).join('') +
+            '</div>' +
+
+            (list.length === 0
+              ? '<div class="card"><p class="card-sub">Không tìm thấy phần quà phù hợp.</p></div>'
+              : '<div class="grid-3">' + list.map((r) => {
+                  const minPL = r.tier === 'physical' ? Math.ceil(r.cost * 0.5) : 0;
+                  const lockedByPL = r.tier === 'physical' && pl < minPL;
+                  const outStock = r.stock <= 0;
+                  const notEnoughTotal = total < r.cost;
+                  let statusNote = '';
+                  if (outStock) statusNote = '<span class="badge badge-gray">Hết hàng</span>';
+                  else if (lockedByPL) statusNote = '<span class="badge badge-rose">Cần ' + minPL + ' PL (thiếu ' + (minPL - pl) + ')</span>';
+                  else if (notEnoughTotal) statusNote = '<span class="badge badge-amber">Thiếu ' + (r.cost - total) + ' ĐX</span>';
+                  else statusNote = '<span class="badge badge-green">Đủ điều kiện</span>';
+
+                  return (
+                    '<div class="reward-card">' +
+                      '<div class="stack-sm">' +
+                        '<div class="row-between" style="align-items:flex-start;">' +
+                          '<div class="reward-emoji">' + esc(r.icon || '🎁') + '</div>' +
+                          '<div style="text-align:right;">' + tierBadge(r.tier) + '<div style="font-size:11.5px; color:var(--text-subtle); margin-top:4px;">Còn ' + fmtNum(r.stock) + '</div></div>' +
+                        '</div>' +
+                        '<div>' +
+                          '<div style="font-weight:800; font-size:15px;">' + esc(r.name) + '</div>' +
+                          '<div style="font-size:12px; color:var(--text-muted); margin-top:2px;">' + esc(r.partner || 'GreenClass') + '</div>' +
+                          '<div style="font-size:12.5px; color:var(--text-subtle); margin-top:6px;">' + esc(r.desc || '') + '</div>' +
+                        '</div>' +
+                      '</div>' +
+                      '<div class="stack-sm">' +
+                        '<div class="row-between">' +
+                          '<div style="font-size:18px; font-weight:800; color:var(--green-700);">' + fmtNum(r.cost) + ' ĐX</div>' +
+                          statusNote +
+                        '</div>' +
+                        (r.tier === 'physical'
+                          ? '<div style="font-size:11.5px; color:var(--text-muted);">Yêu cầu Ví PL ≥ <strong>' + minPL + ' ĐX</strong> (50% giá trị)</div>'
+                          : '<div style="font-size:11.5px; color:var(--text-muted);">Không cần Ví PL — đổi tự do bằng TQ</div>'
+                        ) +
+                        '<button type="button" class="btn ' + (lockedByPL || outStock ? 'btn-outline' : 'btn-primary') + ' btn-sm" data-action="open-redeem" data-id="' + esc(r.id) + '"' + (outStock ? ' disabled' : '') + '>' +
+                          (outStock ? 'Hết hàng' : lockedByPL ? 'Xem lý do khóa PL' : 'Đổi quà này') +
+                        '</button>' +
+                      '</div>' +
+                    '</div>'
+                  );
+                }).join('') + '</div>'
+            ) +
+          '</div>'
+        );
+      }
+
+      function renderStudentVouchers(s) {
+        const list = state.vouchers.filter((v) => v.studentId === s.id);
+        return (
+          '<div class="card stack-sm">' +
+            '<div class="row-between">' +
+              '<div><h2 class="card-title">Ví Voucher &amp; Đặc quyền của tôi</h2><p class="card-sub">Xuất trình mã <code>GC-12C5-XXXX</code> cho Đoàn trường hoặc đối tác để nhận ưu đãi.</p></div>' +
+              '<span class="badge badge-green">' + list.length + ' phiếu</span>' +
+            '</div>' +
+            (list.length === 0
+              ? '<div class="card-soft"><p class="card-sub">Bạn chưa đổi phần quà nào. Ghé mục <strong>Đổi quà</strong> để chọn nhé!</p></div>'
+              : '<div class="stack-sm">' + list.map((v) => (
+                  '<div class="voucher-ticket ' + (v.status === 'used' ? 'used' : '') + '">' +
+                    '<div>' +
+                      '<div class="row" style="gap:8px;"><strong>' + esc(v.rewardName) + '</strong>' + tierBadge(v.tier) + '</div>' +
+                      '<div style="font-size:12.5px; color:var(--text-muted); margin-top:4px;">Mã: <code>' + esc(v.code) + '</code> · Đổi lúc ' + esc(v.createdAt) + ' · Trả ' + fmtNum(v.pointsPaid) + ' ĐX</div>' +
+                      (v.usedAt ? '<div style="font-size:12px; color:var(--text-subtle); margin-top:2px;">Đã sử dụng lúc: ' + esc(v.usedAt) + '</div>' : '') +
+                    '</div>' +
+                    '<div class="row">' +
+                      '<span class="badge ' + (v.status === 'used' ? 'badge-gray' : 'badge-green') + '">' + (v.status === 'used' ? 'Đã sử dụng' : 'Chưa sử dụng') + '</span>' +
+                      '<button type="button" class="btn btn-outline btn-xs" data-action="copy-text" data-text="' + esc(v.code) + '">Sao chép mã</button>' +
+                    '</div>' +
+                  '</div>'
+                )).join('') + '</div>'
+            ) +
+          '</div>'
+        );
+      }
+
+      function renderLeaderboard(currentStudentId) {
+        const ranked = getSortedRanking();
+        const top3 = ranked.slice(0, 3);
+        return (
+          '<div class="stack">' +
+            '<div class="card stack-sm">' +
+              '<div class="row-between">' +
+                '<div><h2 class="card-title">Bục vinh danh Sống Xanh</h2><p class="card-sub">Thí điểm GĐ1: Lớp 12C5 (' + state.students.length + ' học sinh · 11 TK demo).</p></div>' +
+                '<span class="badge badge-green">THPT Lê Trung Đình</span>' +
+              '</div>' +
+              '<div class="podium">' +
+                [top3[1], top3[0], top3[2]].map((st, idx) => {
+                  if (!st) return '';
+                  const realRank = idx === 0 ? 2 : idx === 1 ? 1 : 3;
+                  const medal = realRank === 1 ? '🥇' : realRank === 2 ? '🥈' : '🥉';
+                  const tot = (Number(st.pl) || 0) + (Number(st.tq) || 0);
+                  return (
+                    '<div class="podium-card podium-' + realRank + '">' +
+                      '<div style="font-size:28px;">' + medal + '</div>' +
+                      '<div style="font-size:12px; font-weight:700; color:var(--text-muted);">HẠNG #' + realRank + '</div>' +
+                      '<div style="font-weight:800; font-size:15px; margin-top:4px;">' + esc(st.name) + '</div>' +
+                      '<div style="font-size:12px; color:var(--text-subtle);">' + esc(st.id) + '</div>' +
+                      '<div style="font-size:22px; font-weight:800; color:var(--green-700); margin-top:6px;">' + fmtNum(tot) + ' ĐX</div>' +
+                      '<div style="font-size:11.5px; color:var(--text-muted);">' + fmtNum(st.pl) + ' PL · ' + fmtNum(st.tq) + ' TQ</div>' +
+                    '</div>'
+                  );
+                }).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-sm">' +
+              '<h3 class="card-title">Bảng xếp hạng toàn lớp 12C5</h3>' +
+              '<div class="table-wrap">' +
+                '<table><thead><tr><th>Hạng</th><th>Mã HS</th><th>Họ và tên</th><th>Ví PL</th><th>Ví TQ</th><th>Tổng ĐX</th></tr></thead><tbody>' +
+                ranked.map((st, idx) => {
+                  const tot = (Number(st.pl) || 0) + (Number(st.tq) || 0);
+                  const isMe = currentStudentId && st.id === currentStudentId;
+                  return (
+                    '<tr class="' + (isMe ? 'highlight-row' : '') + '">' +
+                      '<td><strong>#' + (idx + 1) + '</strong></td>' +
+                      '<td><code>' + esc(st.id) + '</code></td>' +
+                      '<td><strong>' + esc(st.name) + '</strong> ' + (isMe ? '<span class="badge badge-green">Bạn</span>' : '') + ' ' + noteBadge(st.note) + '</td>' +
+                      '<td style="color:var(--green-700); font-weight:700;">' + fmtNum(st.pl) + '</td>' +
+                      '<td style="color:var(--sky-700); font-weight:700;">' + fmtNum(st.tq) + '</td>' +
+                      '<td><strong>' + fmtNum(tot) + ' ĐX</strong></td>' +
+                    '</tr>'
+                  );
+                }).join('') +
+                '</tbody></table>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* ============================================================
+         RENDER: ADMIN VIEWS
+         ============================================================ */
+      function renderAdminOverview() {
+        const t = calcTotals();
+        const coveragePct = t.cogsUsed > 0 ? Math.min(200, Math.round((t.fundVnd / t.cogsUsed) * 100)) : 100;
+        const ranked = getSortedRanking();
+        return (
+          '<div class="stack">' +
+            '<div class="grid-4">' +
+              '<div class="card"><div class="kpi-label">Sĩ số lớp 12C5</div><div class="kpi-value">' + t.count + ' HS</div><div class="kpi-foot">' + t.activeCount + ' hoạt động · ' + t.lockedCount + ' đang khóa</div></div>' +
+              '<div class="card"><div class="kpi-label">Quỹ bảo chứng (PL)</div><div class="kpi-value" style="color:var(--green-700);">' + fmtVnd(t.fundVnd) + '</div><div class="kpi-foot">' + fmtNum(t.totalPL) + ' ĐX PL × 50đ</div></div>' +
+              '<div class="card"><div class="kpi-label">COGS đã chi / Dư quỹ</div><div class="kpi-value">' + fmtVnd(t.cogsUsed) + '</div><div class="kpi-foot">Dư an toàn: <strong>' + fmtVnd(t.netFundVnd) + '</strong> (' + coveragePct + '%)</div></div>' +
+              '<div class="card"><div class="kpi-label">Chờ duyệt minh chứng</div><div class="kpi-value" style="color:var(--amber-700);">' + t.pendingSubs + '</div><div class="kpi-foot">Tổng ĐX lưu hành: ' + fmtNum(t.totalDX) + '</div></div>' +
+            '</div>' +
+
+            '<div class="grid-2">' +
+              '<div class="card stack-sm">' +
+                '<div class="row-between"><h3 class="card-title">Top 8 học sinh dẫn đầu (Ví Kép)</h3><span class="badge badge-green">12C5</span></div>' +
+                renderMiniStackedBarChart(ranked) +
+              '</div>' +
+
+              '<div class="card stack-sm">' +
+                '<div class="row-between"><h3 class="card-title">Tác động Môi trường</h3><span class="badge badge-green">Lớp 12C5</span></div>' +
+                '<p class="card-sub">Ghi nhận từ ' + state.students.length + ' học sinh lớp 12C5 (NH 2026–2027, GVCN: Cô Chi - Tin).</p>' +
+                '<div class="grid-2" style="gap:10px;">' +
+                  '<div class="card-soft"><div class="kpi-label">Chai nhựa PET</div><div style="font-size:20px;font-weight:800;">' + fmtNum(t.totalPet) + ' chai</div></div>' +
+                  '<div class="card-soft"><div class="kpi-label">Lon nhôm</div><div style="font-size:20px;font-weight:800;">' + fmtNum(t.totalCans) + ' lon</div></div>' +
+                  '<div class="card-soft"><div class="kpi-label">Giấy vụn</div><div style="font-size:20px;font-weight:800;">' + t.totalPaper.toFixed(1).replace('.', ',') + ' kg</div></div>' +
+                  '<div class="card-soft"><div class="kpi-label">Ước giảm CO₂</div><div style="font-size:20px;font-weight:800;color:var(--green-700);">' + t.co2Kg.toFixed(1).replace('.', ',') + ' kg</div></div>' +
+                '</div>' +
+                '<div class="row">' +
+                  '<div class="card-soft" style="flex:1;"><span class="badge badge-green">GĐ1 · Thí điểm</span><div style="font-size:12.5px; font-weight:700; margin-top:6px;">Lớp 12C5 (47 HS)</div></div>' +
+                  '<button type="button" class="btn btn-soft btn-sm" data-action="switch-tab" data-tab="approvals">Duyệt phiếu (' + t.pendingSubs + ')</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-sm">' +
+              '<h3 class="card-title">Nhật ký hệ thống gần nhất</h3>' +
+              state.activities.slice(0, 6).map((a) => (
+                '<div class="activity-item">' +
+                  '<div><strong>' + esc(a.studentId) + '</strong> · ' + esc(a.text) + '<div style="font-size:11.5px;color:var(--text-subtle);">' + esc(a.at) + '</div></div>' +
+                  '<span class="badge ' + (a.delta.startsWith('+') ? (a.wallet === 'pl' ? 'badge-green' : 'badge-sky') : 'badge-amber') + '">' + esc(a.delta) + '</span>' +
+                '</div>'
+              )).join('') +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderAdminApprovals() {
+        const list = state.submissions.filter((sub) => adminSubFilter === 'all' || sub.status === adminSubFilter);
+        return (
+          '<div class="card stack-sm">' +
+            '<div class="row-between">' +
+              '<div><h3 class="card-title">Duyệt minh chứng phế liệu</h3><p class="card-sub">Duyệt xong sẽ tự động cộng điểm vào Ví PL và cập nhật số lượng tái chế của học sinh.</p></div>' +
+              '<div class="row">' +
+                [['pending', 'Chờ duyệt'], ['approved', 'Đã duyệt'], ['rejected', 'Từ chối'], ['all', 'Tất cả']].map((f) => (
+                  '<button type="button" class="pill-filter ' + (adminSubFilter === f[0] ? 'active' : '') + '" data-action="set-sub-filter" data-filter="' + f[0] + '">' + f[1] + '</button>'
+                )).join('') +
+              '</div>' +
+            '</div>' +
+            (list.length === 0
+              ? '<div class="card-soft"><p class="card-sub">Không có phiếu minh chứng nào ở mục này.</p></div>'
+              : '<div class="grid-2">' + list.map((sub) => (
+                  '<div class="card-soft stack-sm">' +
+                    '<div class="row-between">' +
+                      '<div><strong>' + esc(sub.studentName) + '</strong> (<code>' + esc(sub.studentId) + '</code>)<div style="font-size:12px;color:var(--text-subtle);">' + esc(sub.at) + '</div></div>' +
+                      '<span class="badge ' + (sub.status === 'approved' ? 'badge-green' : sub.status === 'rejected' ? 'badge-rose' : 'badge-amber') + '">' +
+                        (sub.status === 'approved' ? 'Đã duyệt' : sub.status === 'rejected' ? 'Từ chối' : 'Chờ duyệt') +
+                      '</span>' +
+                    '</div>' +
+                    '<div style="font-size:13.5px;"><strong>' + esc(sub.label) + '</strong> → <span style="color:var(--green-700);font-weight:800;">+' + sub.points + ' ĐX PL</span></div>' +
+                    (sub.note ? '<div style="font-size:12.5px; color:var(--text-muted);">Ghi chú: ' + esc(sub.note) + '</div>' : '') +
+                    (sub.photo ? '<img src="' + sub.photo + '" class="photo-preview" alt="Ảnh minh chứng" />' : '') +
+                    (sub.status === 'pending'
+                      ? '<div class="row" style="justify-content:flex-end;">' +
+                          '<button type="button" class="btn btn-rose-soft btn-xs" data-action="reject-sub" data-id="' + esc(sub.id) + '">Từ chối</button>' +
+                          '<button type="button" class="btn btn-primary btn-xs" data-action="approve-sub" data-id="' + esc(sub.id) + '">Duyệt &amp; cộng điểm</button>' +
+                        '</div>'
+                      : ''
+                    ) +
+                  '</div>'
+                )).join('') + '</div>'
+            ) +
+          '</div>'
+        );
+      }
+
+      function renderAdminStudents() {
+        const filtered = getFilteredStudents();
+        return (
+          '<div class="card stack-sm">' +
+            '<div class="row-between">' +
+              '<div><h3 class="card-title">Danh sách Tài khoản Học sinh (' + state.students.length + ' HS)</h3><p class="card-sub">Danh sách chính thức <strong>47 HS lớp 12C5</strong> (NH 2026–2027, GVCN: Cô Chi - Tin) — đã gộp 11 TK demo (STT 1–10 &amp; 42). MK mặc định: <code>123456</code>.</p></div>' +
+              '<div class="row">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="open-add-student">+ Thêm HS</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-action="open-bulk-csv">Nhập CSV</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-action="export-csv">Xuất CSV</button>' +
+                '<button type="button" class="btn btn-soft btn-sm" id="printCountBtn" data-action="open-print-cards">In phiếu (' + filtered.length + ')</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="row-between">' +
+              '<input id="adminStudentSearchInput" class="input" style="max-width:300px; padding:8px 11px; font-size:13px;" type="text" placeholder="Tìm mã HS, tên (không dấu), ngày sinh..." value="' + esc(adminStudentSearch) + '" />' +
+              '<div class="row">' +
+                [['all', 'Tất cả'], ['active', 'Hoạt động'], ['locked', 'Đang khóa'], ['demo', 'Có điểm'], ['transfer', 'Chuyển về']].map((f) => (
+                  '<button type="button" class="pill-filter ' + (adminStudentFilter === f[0] ? 'active' : '') + '" data-action="set-student-filter" data-filter="' + f[0] + '">' + f[1] + '</button>'
+                )).join('') +
+              '</div>' +
+            '</div>' +
+
+            '<div class="table-wrap">' +
+              '<table><thead><tr><th>Mã HS</th><th>Họ và tên</th><th>Ngày sinh / GT / Lớp cũ</th><th>Ví PL / Ví TQ</th><th>Tổng &amp; %PL</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>' +
+              (filtered.length === 0
+                ? '<tr><td colspan="7" style="text-align:center; color:var(--text-muted); padding:20px;">Không có học sinh khớp bộ lọc.</td></tr>'
+                : filtered.map((st) => {
+                    const pl = Number(st.pl) || 0;
+                    const tq = Number(st.tq) || 0;
+                    const tot = pl + tq;
+                    const pct = tot > 0 ? Math.round((pl / tot) * 100) : 0;
+                    return (
+                      '<tr class="' + (st.locked ? 'locked-row' : '') + '">' +
+                        '<td><code>' + esc(st.id) + '</code></td>' +
+                        '<td><strong>' + esc(st.name) + '</strong><div style="margin-top:3px;">' + noteBadge(st.note) + '</div></td>' +
+                        '<td style="font-size:12px; color:var(--text-muted);">' + esc(st.dob || '—') + ' · ' + esc(st.gender || '—') + '<div>' + esc(st.prevClass || '') + '</div></td>' +
+                        '<td><span style="color:var(--green-700);font-weight:700;">' + fmtNum(pl) + ' PL</span> / <span style="color:var(--sky-700);font-weight:700;">' + fmtNum(tq) + ' TQ</span></td>' +
+                        '<td><strong>' + fmtNum(tot) + '</strong><div style="font-size:11.5px; color:' + (tot > 0 && pct < 50 ? 'var(--amber-700)' : 'var(--text-subtle)') + ';">' + (tot > 0 ? pct + '% PL' : 'Chưa có điểm') + '</div></td>' +
+                        '<td><span class="badge ' + (st.locked ? 'badge-rose' : 'badge-green') + '">' + (st.locked ? 'Đang khóa' : 'Hoạt động') + '</span></td>' +
+                        '<td><div class="row" style="gap:4px;">' +
+                          '<button type="button" class="btn btn-soft btn-xs" data-action="open-adjust-pts" data-id="' + esc(st.id) + '">± Điểm</button>' +
+                          '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-lock" data-id="' + esc(st.id) + '">' + (st.locked ? 'Mở' : 'Khóa') + '</button>' +
+                          '<button type="button" class="btn btn-outline btn-xs" data-action="reset-pw" data-id="' + esc(st.id) + '">MK</button>' +
+                          '<button type="button" class="btn btn-rose-soft btn-xs" data-action="ask-del-student" data-id="' + esc(st.id) + '">Xóa</button>' +
+                        '</div></td>' +
+                      '</tr>'
+                    );
+                  }).join('')
+              ) +
+              '</tbody></table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderAdminVouchers() {
+        const q = normalizeVN(voucherSearch);
+        const list = state.vouchers.filter((v) => !q || normalizeVN(v.code + ' ' + v.studentId + ' ' + v.studentName + ' ' + v.rewardName).includes(q));
+        return (
+          '<div class="card stack-sm">' +
+            '<div class="row-between">' +
+              '<div><h3 class="card-title">Kiểm soát &amp; Xác nhận Voucher</h3><p class="card-sub">Tra cứu nhanh mã <code>GC-12C5-XXXX</code> để đối chiếu và gạch nợ khi học sinh nhận quà.</p></div>' +
+              '<input id="voucherSearchInput" class="input" style="max-width:260px; padding:8px 11px; font-size:13px;" type="text" placeholder="Tìm mã voucher, HS..." value="' + esc(voucherSearch) + '" />' +
+            '</div>' +
+            '<div class="table-wrap">' +
+              '<table><thead><tr><th>Mã Voucher</th><th>Học sinh</th><th>Phần quà</th><th>Điểm / COGS</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>' +
+              (list.length === 0
+                ? '<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:18px;">Không tìm thấy voucher nào.</td></tr>'
+                : list.map((v) => (
+                    '<tr>' +
+                      '<td><code>' + esc(v.code) + '</code><div style="font-size:11px;color:var(--text-subtle);">' + esc(v.createdAt) + '</div></td>' +
+                      '<td><strong>' + esc(v.studentName) + '</strong><div style="font-size:11.5px;color:var(--text-subtle);">' + esc(v.studentId) + '</div></td>' +
+                      '<td>' + esc(v.rewardName) + '<div style="margin-top:3px;">' + tierBadge(v.tier) + '</div></td>' +
+                      '<td><strong>' + fmtNum(v.pointsPaid) + ' ĐX</strong><div style="font-size:11.5px;color:var(--text-subtle);">COGS: ' + fmtVnd(v.cogs) + '</div></td>' +
+                      '<td><span class="badge ' + (v.status === 'used' ? 'badge-gray' : 'badge-green') + '">' + (v.status === 'used' ? 'Đã dùng' : 'Chưa dùng') + '</span></td>' +
+                      '<td>' + (v.status === 'unused'
+                        ? '<button type="button" class="btn btn-primary btn-xs" data-action="mark-voucher-used" data-code="' + esc(v.code) + '">Xác nhận đã giao</button>'
+                        : '<span style="font-size:11.5px;color:var(--text-subtle);">' + esc(v.usedAt || 'Đã gạch') + '</span>'
+                      ) + '</td>' +
+                    '</tr>'
+                  )).join('')
+              ) +
+              '</tbody></table>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderAdminRewards() {
+        return (
+          '<div class="stack">' +
+            '<div class="card stack-sm">' +
+              '<div class="row-between">' +
+                '<div><h3 class="card-title">Quản lý Kho quà (' + state.rewards.length + ' món)</h3><p class="card-sub">Bật/tắt hiển thị, chỉnh tồn kho hoặc thêm quà mới.</p></div>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="open-add-reward">+ Thêm quà</button>' +
+              '</div>' +
+              '<div class="table-wrap">' +
+                '<table><thead><tr><th>Quà</th><th>Phân loại</th><th>Giá (ĐX)</th><th>COGS</th><th>Tồn kho</th><th>Thao tác</th></tr></thead><tbody>' +
+                state.rewards.map((r) => (
+                  '<tr>' +
+                    '<td><strong>' + esc(r.icon || '🎁') + ' ' + esc(r.name) + '</strong><div style="font-size:11.5px;color:var(--text-subtle);">' + esc(r.partner || '') + '</div></td>' +
+                    '<td>' + tierBadge(r.tier) + '</td>' +
+                    '<td><strong>' + fmtNum(r.cost) + '</strong></td>' +
+                    '<td>' + fmtVnd(r.cogs) + '</td>' +
+                    '<td>' + fmtNum(r.stock) + '</td>' +
+                    '<td><div class="row" style="gap:4px;">' +
+                      '<button type="button" class="btn btn-outline btn-xs" data-action="add-stock" data-id="' + esc(r.id) + '">+5 kho</button>' +
+                      '<button type="button" class="btn ' + (r.active ? 'btn-amber' : 'btn-soft') + ' btn-xs" data-action="toggle-reward" data-id="' + esc(r.id) + '">' + (r.active ? 'Ẩn' : 'Hiện') + '</button>' +
+                    '</div></td>' +
+                  '</tr>'
+                )).join('') +
+                '</tbody></table>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-sm">' +
+              '<div class="row-between">' +
+                '<div><h3 class="card-title">Mã Check-in &amp; Mã ưu đãi đổi quà</h3><p class="card-sub">Mã giảm giá tạo tại đây sẽ tự động hoạt động trong cửa sổ xác nhận đổi quà.</p></div>' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="open-add-code">+ Tạo mã mới</button>' +
+              '</div>' +
+              '<div class="table-wrap">' +
+                '<table><thead><tr><th>Mã</th><th>Loại</th><th>Giá trị</th><th>Đã dùng</th><th>Trạng thái</th><th>Thao tác</th></tr></thead><tbody>' +
+                state.codes.map((c) => (
+                  '<tr>' +
+                    '<td><code>' + esc(c.code) + '</code><div style="font-size:11.5px;color:var(--text-subtle);">' + esc(c.label) + '</div></td>' +
+                    '<td>' + (c.type === 'discount' ? '<span class="badge badge-violet">Giảm giá đổi quà</span>' : '<span class="badge badge-sky">Check-in</span>') + '</td>' +
+                    '<td><strong>' + (c.type === 'discount' ? (c.discountType === 'percent' ? ('-' + c.value + '%') : ('-' + c.value + ' ĐX')) : ('+' + c.value + ' ' + c.wallet.toUpperCase())) + '</strong></td>' +
+                    '<td>' + (c.usedBy || []).length + ' / ' + c.maxGlobal + ' (tối đa ' + c.maxPerUser + '/HS)</td>' +
+                    '<td><span class="badge ' + (c.active ? 'badge-green' : 'badge-gray') + '">' + (c.active ? 'Đang mở' : 'Tạm khóa') + '</span></td>' +
+                    '<td><div class="row" style="gap:4px;">' +
+                      '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-code" data-code="' + esc(c.code) + '">' + (c.active ? 'Tắt' : 'Bật') + '</button>' +
+                      '<button type="button" class="btn btn-rose-soft btn-xs" data-action="del-code" data-code="' + esc(c.code) + '">Xóa</button>' +
+                    '</div></td>' +
+                  '</tr>'
+                )).join('') +
+                '</tbody></table>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function computeSlide9(s9) {
+        const monthlyPet = s9.studentsCount * s9.petPerStudentWeek * 4;
+        const petRev = monthlyPet * s9.petPriceVnd;
+        const paperRev = s9.studentsCount * s9.paperKgPerStudentMonth * s9.paperPriceVnd;
+        const totalRev = petRev + paperRev + s9.sponsorVndMonth;
+        const totalEstRedemptions = Math.max(1, Math.round(s9.studentsCount * 0.65));
+        const physRedemptions = Math.round((totalEstRedemptions * s9.physicalRatioPct) / 100);
+        const totalCogs = physRedemptions * s9.avgCogsVnd;
+        const surplus = totalRev - totalCogs;
+        const marginPct = totalRev > 0 ? Math.round((surplus / totalRev) * 100) : 0;
+        return { monthlyPet, petRev, paperRev, totalRev, physRedemptions, totalCogs, surplus, marginPct };
+      }
+
+      function renderAdminSettings() {
+        const s9 = state.slide9;
+        const calc = computeSlide9(s9);
+        return (
+          '<div class="stack">' +
+            '<div class="card stack-sm">' +
+              '<div class="row-between"><div><h3 class="card-title">Mô phỏng Tài chính (Slide 9 — SV_STARTUP 9)</h3><p class="card-sub">Điều chỉnh giả định thực tế của lớp 12C5 hoặc mở rộng toàn trường để chứng minh mô hình tự chủ tài chính.</p></div><span class="badge ' + (calc.surplus >= 0 ? 'badge-green' : 'badge-rose') + '">' + (calc.surplus >= 0 ? 'Dương quỹ an toàn' : 'Cảnh báo thâm hụt') + '</span></div>' +
+              '<div class="grid-3">' +
+                '<div class="field"><label class="label">Số HS tham gia</label><input class="input s9-input" data-key="studentsCount" type="number" min="10" max="2000" value="' + s9.studentsCount + '" /></div>' +
+                '<div class="field"><label class="label">Chai PET / HS / tuần</label><input class="input s9-input" data-key="petPerStudentWeek" type="number" min="0" max="30" step="0.5" value="' + s9.petPerStudentWeek + '" /></div>' +
+                '<div class="field"><label class="label">Giá thu mua / chai (đ)</label><input class="input s9-input" data-key="petPriceVnd" type="number" min="0" max="1000" step="10" value="' + s9.petPriceVnd + '" /></div>' +
+                '<div class="field"><label class="label">Giấy vụn / HS / tháng (kg)</label><input class="input s9-input" data-key="paperKgPerStudentMonth" type="number" min="0" max="10" step="0.1" value="' + s9.paperKgPerStudentMonth + '" /></div>' +
+                '<div class="field"><label class="label">Tỷ lệ chọn quà vật lý (%)</label><input class="input s9-input" data-key="physicalRatioPct" type="number" min="0" max="100" value="' + s9.physicalRatioPct + '" /></div>' +
+                '<div class="field"><label class="label">Tài trợ đối tác / tháng (đ)</label><input class="input s9-input" data-key="sponsorVndMonth" type="number" min="0" step="10000" value="' + s9.sponsorVndMonth + '" /></div>' +
+              '</div>' +
+              '<div class="grid-4" id="slide9Metrics">' +
+                '<div class="card-soft"><div class="kpi-label">Doanh thu dự kiến / tháng</div><div style="font-size:19px;font-weight:800;color:var(--green-700);">' + fmtVnd(calc.totalRev) + '</div><div class="kpi-foot">' + fmtNum(calc.monthlyPet) + ' chai PET + giấy + tài trợ</div></div>' +
+                '<div class="card-soft"><div class="kpi-label">Chi phí COGS quà vật lý</div><div style="font-size:19px;font-weight:800;">' + fmtVnd(calc.totalCogs) + '</div><div class="kpi-foot">~' + calc.physRedemptions + ' lượt × ' + fmtVnd(s9.avgCogsVnd) + '</div></div>' +
+                '<div class="card-soft"><div class="kpi-label">Thặng dư quỹ / tháng</div><div style="font-size:19px;font-weight:800;color:' + (calc.surplus >= 0 ? 'var(--green-700)' : 'var(--rose-700)') + ';">' + fmtVnd(calc.surplus) + '</div><div class="kpi-foot">Biên an toàn: ' + calc.marginPct + '%</div></div>' +
+                '<div class="card-soft"><div class="kpi-label">Bảo vệ quỹ</div><div style="font-size:15px;font-weight:800;margin-top:4px;">Khóa ≥50% PL</div><div class="kpi-foot">Ngăn rút quỹ từ điểm thói quen</div></div>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="grid-2">' +
+              '<div class="card stack-sm">' +
+                '<h3 class="card-title">Đổi mã PIN Quản trị</h3>' +
+                '<form id="adminPinForm" class="row">' +
+                  '<input id="newAdminPin" class="input" style="max-width:180px;" type="password" placeholder="PIN mới (≥4 ký tự)" required />' +
+                  '<button type="submit" class="btn btn-primary btn-sm">Cập nhật PIN</button>' +
+                '</form>' +
+              '</div>' +
+              '<div class="card stack-sm row-between">' +
+                '<div><h3 class="card-title" style="color:var(--rose-700);">Khôi phục dữ liệu mẫu ban đầu</h3><p class="card-sub">Đưa 47 học sinh lớp 12C5 (kèm 11 TK demo), 14 quà, mã sự kiện &amp; kịch bản Slide 9 về mặc định.</p></div>' +
+                '<button type="button" class="btn btn-rose btn-sm" data-action="ask-reset-demo">Khôi phục mặc định</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      /* ============================================================
+         MAIN RENDER ORCHESTRATOR
+         ============================================================ */
+      function renderApp() {
+        const root = document.getElementById('appRoot');
+        if (!root) return;
+
+        if (!state.session || !state.session.role) {
+          root.innerHTML = renderAuth();
+          return;
+        }
+
+        if (isAdmin()) {
+          const pendingCount = state.submissions.filter((x) => x.status === 'pending').length;
+          const tabs = [
+            { id: 'overview', label: 'Tổng quan' },
+            { id: 'approvals', label: 'Duyệt phiếu', badge: pendingCount > 0 ? String(pendingCount) : '' },
+            { id: 'students', label: 'DS Học sinh (47)' },
+            { id: 'vouchers', label: 'Voucher' },
+            { id: 'rewards', label: 'Quà & Mã SK' },
+            { id: 'leaderboard', label: 'Xếp hạng' },
+            { id: 'settings', label: 'Cài đặt' }
+          ];
+          let body = '';
+          if (currentTab === 'approvals') body = renderAdminApprovals();
+          else if (currentTab === 'students') body = renderAdminStudents();
+          else if (currentTab === 'vouchers') body = renderAdminVouchers();
+          else if (currentTab === 'rewards') body = renderAdminRewards();
+          else if (currentTab === 'leaderboard') body = renderLeaderboard(null);
+          else if (currentTab === 'settings') body = renderAdminSettings();
+          else { currentTab = 'overview'; body = renderAdminOverview(); }
+
+          root.innerHTML =
+            renderTopbar('Admin / Đoàn trường', 'THPT Lê Trung Đình · Quản trị lớp 12C5', tabs) +
+            '<main class="main-content"><div class="container">' + body + '</div></main>' +
+            '<div class="footer-note">GreenClass v8 · Mô hình Sống Xanh có bảo chứng tài chính (SV_STARTUP 9)</div>';
+          return;
+        }
+
+        const student = getCurrentStudent();
+        if (!student) {
+          state.session = { role: null, studentId: null };
+          saveState();
+          root.innerHTML = renderAuth();
+          return;
+        }
+        const tabs = [
+          { id: 'overview', label: 'Tổng quan' },
+          { id: 'submit', label: 'Tích điểm' },
+          { id: 'shop', label: 'Đổi quà' },
+          { id: 'vouchers', label: 'Ví Voucher' },
+          { id: 'leaderboard', label: 'Xếp hạng' }
+        ];
+        let body = '';
+        if (currentTab === 'submit') body = renderStudentSubmit(student);
+        else if (currentTab === 'shop') body = renderStudentShop(student);
+        else if (currentTab === 'vouchers') body = renderStudentVouchers(student);
+        else if (currentTab === 'leaderboard') body = renderLeaderboard(student.id);
+        else { currentTab = 'overview'; body = renderStudentOverview(student); }
+
+        root.innerHTML =
+          renderTopbar(student.name.split(' ').slice(-2).join(' ') + ' · ' + student.id, 'Lớp 12C5 · THPT Lê Trung Đình', tabs) +
+          '<main class="main-content"><div class="container">' + body + '</div></main>' +
+          '<div class="footer-note">GreenClass v8 · 1 Điểm Xanh = 50 VNĐ bảo chứng phế liệu thực · GVCN: Cô Chi (Tin)</div>';
+      }
+
+      /* ============================================================
+         AUTH HANDLER (Student + Admin branch fully restored!)
+         ============================================================ */
+      function showLoginError(html) {
+        const err = document.getElementById('loginErrorBox');
+        if (!err) return;
+        err.innerHTML = html;
+        err.classList.remove('hidden');
+      }
+
+      function handleLoginSubmit(e) {
+        e.preventDefault();
+        const idRaw = String((document.getElementById('loginIdInput') || {}).value || '').trim();
+        const pwRaw = String((document.getElementById('loginPwInput') || {}).value || '').trim();
+        const err = document.getElementById('loginErrorBox');
+        if (err) err.classList.add('hidden');
+
+        if (authMode === 'admin') {
+          if (idRaw.toLowerCase() !== 'admin' || pwRaw !== (state.adminPin || ADMIN_PIN_DEFAULT)) {
+            showLoginError('Tài khoản Admin hoặc mã PIN chưa đúng (mặc định demo: <code>admin</code> / <code>1234</code>).');
+            return;
+          }
+          state.session = { role: 'admin', studentId: null };
+          currentTab = 'overview';
+          saveState();
+          renderApp();
+          showToast('Đã đăng nhập chế độ Quản trị (Admin / Đoàn trường)!');
+          return;
+        }
+
+        // Student lookup: exact ID -> exact name (accent-insensitive) -> unambiguous partial match
+        const needle = normalizeVN(idRaw);
+        if (!needle) {
+          showLoginError('Vui lòng nhập mã học sinh hoặc họ tên.');
+          return;
+        }
+        let student = state.students.find((s) => s.id.toLowerCase() === idRaw.toLowerCase());
+        if (!student) {
+          student = state.students.find((s) => normalizeVN(s.name) === needle);
+        }
+        if (!student) {
+          const matches = state.students.filter((s) => normalizeVN(s.name).includes(needle) || s.id.toLowerCase().includes(idRaw.toLowerCase()));
+          if (matches.length === 1) {
+            student = matches[0];
+          } else if (matches.length > 1) {
+            const buttons = matches.slice(0, 6).map((m) => (
+              '<button type="button" class="match-btn" data-action="pick-login-id" data-id="' + esc(m.id) + '">' +
+                '<strong>' + esc(m.id) + '</strong> · ' + esc(m.name) + ' (' + esc(m.dob) + ')' +
+              '</button>'
+            )).join('');
+            showLoginError('Tìm thấy ' + matches.length + ' học sinh khớp từ khóa. Hãy bấm chọn đúng bạn:' + '<div class="match-list">' + buttons + '</div>');
+            return;
+          }
+        }
+
+        if (!student) {
+          showLoginError('Không tìm thấy tài khoản học sinh khớp "' + esc(idRaw) + '" trong lớp 12C5.');
+          return;
+        }
+        if (student.locked) {
+          showLoginError('Tài khoản <strong>' + esc(student.name) + ' (' + esc(student.id) + ')</strong> đang bị tạm khóa. Vui lòng liên hệ Admin / GVCN Cô Chi để mở khóa.');
+          return;
+        }
+        if (pwRaw !== String(student.pw || '123456')) {
+          showLoginError('Mật khẩu chưa chính xác (mật khẩu mặc định: <code>123456</code>).');
+          return;
+        }
+
+        state.session = { role: 'student', studentId: student.id };
+        currentTab = 'overview';
+        saveState();
+        renderApp();
+        showToast('Chào mừng ' + student.name + ' quay trở lại!');
+      }
+
+      /* ============================================================
+         REDEEM MODAL (Properly closed — zero syntax errors!)
+         ============================================================ */
+      function renderRedeemModalBody() {
+        const student = getCurrentStudent();
+        const reward = state.rewards.find((r) => r.id === redeemDraft.rewardId);
+        if (!student || !reward) return '<p class="card-sub">Không tìm thấy thông tin quà.</p>';
+
+        const res = calcRedeemCost(reward, student, redeemDraft.promoCode);
+        const activeDiscounts = state.codes.filter((c) => c.active && c.type === 'discount');
+
+        return (
+          '<div class="row" style="gap:12px;">' +
+            '<div class="reward-emoji">' + esc(reward.icon || '🎁') + '</div>' +
+            '<div>' +
+              '<div style="font-weight:800;font-size:16px;">' + esc(reward.name) + '</div>' +
+              '<div class="row" style="gap:6px; margin-top:4px;">' + tierBadge(reward.tier) + '<span class="badge badge-gray">Giá gốc: ' + fmtNum(reward.cost) + ' ĐX</span></div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="field">' +
+            '<label class="label" for="redeemPromoInput">Mã ưu đãi đổi quà (nếu có)</label>' +
+            '<div class="row" style="flex-wrap:nowrap;">' +
+              '<input id="redeemPromoInput" class="input" type="text" placeholder="Nhập mã giảm giá do Admin cấp..." value="' + esc(redeemDraft.promoCode) + '" style="text-transform:uppercase;" />' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="apply-redeem-promo">Áp dụng</button>' +
+            '</div>' +
+            (activeDiscounts.length > 0 && !redeemDraft.promoCode
+              ? '<div style="font-size:11.5px; color:var(--text-subtle);">Gợi ý mã đang mở: ' + activeDiscounts.map((d) => '<button type="button" class="btn btn-soft btn-xs" data-action="quick-redeem-promo" data-code="' + esc(d.code) + '">' + esc(d.code) + '</button>').join(' ') + '</div>'
+              : ''
+            ) +
+            (res.promoError ? '<div style="font-size:12px; color:var(--rose-700); font-weight:600;">' + esc(res.promoError) + '</div>' : '') +
+            (res.promoObj ? '<div style="font-size:12px; color:var(--green-700); font-weight:700;">Đã áp dụng ' + esc(res.promoObj.code) + ': giảm ' + fmtNum(res.discount) + ' ĐX!</div>' : '') +
+          '</div>' +
+
+          '<div class="card-soft stack-sm" style="font-size:13px;">' +
+            '<div class="row-between"><span>Cần thanh toán</span><strong>' + fmtNum(res.finalCost) + ' ĐX</strong></div>' +
+            (reward.tier === 'physical'
+              ? '<div class="row-between"><span>Yêu cầu tối thiểu Ví PL (50%)</span><strong style="color:' + (res.enoughPL ? 'var(--green-700)' : 'var(--rose-700)') + ';">' + fmtNum(res.minPL) + ' ĐX (bạn có ' + fmtNum(student.pl) + ')</strong></div>'
+              : ''
+            ) +
+            '<div class="row-between"><span>Dự kiến trừ Ví PL</span><strong style="color:var(--green-700);">-' + fmtNum(res.plPay) + ' ĐX</strong></div>' +
+            '<div class="row-between"><span>Dự kiến trừ Ví TQ</span><strong style="color:var(--sky-700);">-' + fmtNum(res.tqPay) + ' ĐX</strong></div>' +
+          '</div>' +
+
+          (!res.enoughPL
+            ? '<div class="error-box">Quà vật lý đang bị khóa để bảo vệ quỹ phế liệu: bạn cần thêm <strong>' + fmtNum(res.plShortfall) + ' ĐX Ví PL</strong>. Bạn vẫn có thể đổi nhóm Đặc quyền hoặc Voucher đối tác ngay lúc này!</div>'
+            : (!res.enoughTotal
+                ? '<div class="error-box">Bạn còn thiếu <strong>' + fmtNum(res.totalShortfall) + ' ĐX</strong> để đổi món quà này.</div>'
+                : ''
+              )
+          ) +
+
+          '<div class="row" style="justify-content:flex-end;">' +
+            '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="confirm-redeem"' + (res.canRedeem ? '' : ' disabled') + '>Xác nhận đổi quà</button>' +
+          '</div>'
+        );
+      }
+
+      function openRedeemModal(rewardId) {
+        redeemDraft = { rewardId: rewardId, promoCode: '' };
+        showGenericModal('Xác nhận đổi quà', renderRedeemModalBody(), false);
+      }
+
+      function confirmRedeem() {
+        const student = getCurrentStudent();
+        const reward = state.rewards.find((r) => r.id === redeemDraft.rewardId);
+        if (!student || !reward) return;
+
+        const res = calcRedeemCost(reward, student, redeemDraft.promoCode);
+        if (!res.canRedeem) {
+          showToast('Chưa đủ điều kiện đổi quà!', true);
+          return;
+        }
+
+        student.pl = Math.max(0, (Number(student.pl) || 0) - res.plPay);
+        student.tq = Math.max(0, (Number(student.tq) || 0) - res.tqPay);
+        reward.stock = Math.max(0, (Number(reward.stock) || 0) - 1);
+
+        if (res.promoObj) {
+          if (!Array.isArray(res.promoObj.usedBy)) res.promoObj.usedBy = [];
+          res.promoObj.usedBy.push(student.id);
+        }
+
+        const code = generateVoucherCode(student.cls);
+        state.vouchers.unshift({
+          code: code,
+          studentId: student.id,
+          studentName: student.name,
+          cls: student.cls,
+          rewardId: reward.id,
+          rewardName: reward.name,
+          tier: reward.tier,
+          pointsPaid: res.finalCost,
+          cogs: Number(reward.cogs) || 0,
+          status: 'unused',
+          createdAt: nowLabel(),
+          usedAt: ''
+        });
+        state.activities.unshift({
+          id: 'act_' + Date.now(),
+          studentId: student.id,
+          text: 'Đổi ' + reward.name + ' (' + code + ')',
+          delta: '-' + res.finalCost + ' ĐX',
+          wallet: res.plPay >= res.tqPay && reward.tier === 'physical' ? 'pl' : 'tq',
+          at: nowLabel()
+        });
+
+        saveState();
+        closeModal('genericModal');
+        currentTab = 'vouchers';
+        renderApp();
+        showToast('Đổi quà thành công! Mã voucher: ' + code);
+      }
+
+      /* ============================================================
+         ADMIN & STUDENT MODALS (Profile, Support, Add/Edit/CSV/Print)
+         ============================================================ */
+      function openProfileModal() {
+        const s = getCurrentStudent();
+        if (!s) return;
+        const body =
+          '<div class="card-soft stack-sm" style="font-size:13.5px;">' +
+            '<div class="row-between"><span>Mã học sinh</span><code>' + esc(s.id) + '</code></div>' +
+            '<div class="row-between"><span>Họ và tên</span><strong>' + esc(s.name) + '</strong></div>' +
+            '<div class="row-between"><span>Lớp</span><strong>' + esc(s.cls) + ' (GVCN: Cô Chi - Tin)</strong></div>' +
+            '<div class="row-between"><span>Ngày sinh / Giới tính</span><strong>' + esc(s.dob || '—') + ' · ' + esc(s.gender || '—') + '</strong></div>' +
+            '<div class="row-between"><span>Lớp năm học trước</span><strong>' + esc(s.prevClass || '—') + '</strong></div>' +
+            (s.note ? '<div class="row-between"><span>Ghi chú</span>' + noteBadge(s.note) + '</div>' : '') +
+          '</div>' +
+          '<form id="changePwForm" class="stack-sm">' +
+            '<div class="field"><label class="label" for="oldPw">Mật khẩu hiện tại</label><input id="oldPw" class="input" type="password" required /></div>' +
+            '<div class="field"><label class="label" for="newPw">Mật khẩu mới (tối thiểu 4 ký tự)</label><input id="newPw" class="input" type="password" required /></div>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Đóng</button>' +
+              '<button type="submit" class="btn btn-primary btn-sm">Đổi mật khẩu</button>' +
+            '</div>' +
+          '</form>';
+        showGenericModal('Hồ sơ cá nhân', body, false);
+      }
+
+      function openSupportModal() {
+        const body =
+          '<p style="font-size:13.5px; color:var(--text-muted); margin:0;">Nếu quên mật khẩu hoặc tài khoản bị khóa, bạn vui lòng liên hệ:</p>' +
+          '<div class="card-soft stack-sm" style="font-size:13px;">' +
+            '<div><strong>GVCN lớp 12C5:</strong> Cô Chi (bộ môn Tin học)</div>' +
+            '<div><strong>Phụ trách kỹ thuật / Tác giả:</strong> Nguyễn Tấn Duy Thiên (<code>HS12C542</code>)</div>' +
+            '<div><strong>Mật khẩu mặc định ban đầu:</strong> <code>123456</code></div>' +
+          '</div>' +
+          '<div class="row" style="justify-content:flex-end;"><button type="button" class="btn btn-primary btn-sm" data-action="close-modal" data-modal="genericModal">Đã hiểu</button></div>';
+        showGenericModal('Hỗ trợ đăng nhập', body, false);
+      }
+
+      function openAddStudentModal() {
+        const nextNum = state.students.length + 1;
+        const suggestedId = 'HS12C5' + String(nextNum).padStart(2, '0');
+        const body =
+          '<form id="addStudentForm" class="stack-sm">' +
+            '<div class="grid-2">' +
+              '<div class="field"><label class="label">Mã HS</label><input id="addStId" class="input" value="' + esc(suggestedId) + '" required /></div>' +
+              '<div class="field"><label class="label">Họ và tên</label><input id="addStName" class="input" placeholder="Trần An Nhiên" required /></div>' +
+              '<div class="field"><label class="label">Ngày sinh</label><input id="addStDob" class="input" placeholder="01/01/2009" /></div>' +
+              '<div class="field"><label class="label">Giới tính</label><select id="addStGender" class="select"><option value="Nam">Nam</option><option value="Nữ">Nữ</option></select></div>' +
+              '<div class="field"><label class="label">Ví PL khởi tạo</label><input id="addStPL" class="input" type="number" min="0" value="0" /></div>' +
+              '<div class="field"><label class="label">Ví TQ khởi tạo</label><input id="addStTQ" class="input" type="number" min="0" value="0" /></div>' +
+            '</div>' +
+            '<div class="field"><label class="label">Ghi chú (tùy chọn)</label><input id="addStNote" class="input" placeholder="VD: Chuyển về · TN1" /></div>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="submit" class="btn btn-primary btn-sm">Thêm học sinh</button>' +
+            '</div>' +
+          '</form>';
+        showGenericModal('Thêm học sinh lớp 12C5', body, false);
+      }
+
+      function openBulkCsvModal() {
+        const body =
+          '<p style="font-size:13px; color:var(--text-muted); margin:0;">Dán mỗi dòng theo định dạng: <code>Mã HS, Họ tên, Lớp, Mật khẩu, PL, TQ</code></p>' +
+          '<form id="bulkCsvForm" class="stack-sm">' +
+            '<textarea id="bulkCsvInput" class="textarea" placeholder="HS12C548, Trần An Nhiên, 12C5, 123456, 60, 40&#10;HS12C549, Lê Gia Huy, 12C5, 123456, 80, 20"></textarea>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="submit" class="btn btn-primary btn-sm">Nhập danh sách</button>' +
+            '</div>' +
+          '</form>';
+        showGenericModal('Nhập học sinh hàng loạt (CSV)', body, false);
+      }
+
+      function openAdjustPointsModal(studentId) {
+        const s = state.students.find((x) => x.id === studentId);
+        if (!s) return;
+        const body =
+          '<div class="card-soft" style="font-size:13px;"><strong>' + esc(s.name) + '</strong> (<code>' + esc(s.id) + '</code>) — Hiện có <strong>' + fmtNum(s.pl) + ' PL</strong> · <strong>' + fmtNum(s.tq) + ' TQ</strong></div>' +
+          '<form id="adjustPtsForm" class="stack-sm" data-id="' + esc(s.id) + '">' +
+            '<div class="grid-2">' +
+              '<div class="field"><label class="label">Chọn Ví</label><select id="adjWallet" class="select"><option value="pl">Ví Phế Liệu (PL)</option><option value="tq">Ví Thói Quen (TQ)</option></select></div>' +
+              '<div class="field"><label class="label">Số điểm (+/-)</label><input id="adjAmount" class="input" type="number" value="20" required /></div>' +
+            '</div>' +
+            '<div class="field"><label class="label">Lý do điều chỉnh</label><input id="adjReason" class="input" placeholder="VD: Thưởng nộp rác trực tiếp tại phòng Đoàn" required /></div>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="submit" class="btn btn-primary btn-sm">Cập nhật điểm</button>' +
+            '</div>' +
+          '</form>';
+        showGenericModal('Cộng / Trừ điểm thủ công', body, false);
+      }
+
+      function openAddRewardModal() {
+        const body =
+          '<form id="addRewardForm" class="stack-sm">' +
+            '<div class="grid-2">' +
+              '<div class="field"><label class="label">Tên phần quà</label><input id="rwName" class="input" placeholder="Ly giữ nhiệt mini" required /></div>' +
+              '<div class="field"><label class="label">Biểu tượng (emoji)</label><input id="rwIcon" class="input" value="🎁" /></div>' +
+              '<div class="field"><label class="label">Phân loại</label><select id="rwTier" class="select"><option value="privilege">Đặc quyền</option><option value="voucher">Voucher đối tác</option><option value="physical">Vật lý (≥50% PL)</option></select></div>' +
+              '<div class="field"><label class="label">Giá đổi (ĐX)</label><input id="rwCost" class="input" type="number" min="10" value="100" required /></div>' +
+              '<div class="field"><label class="label">Giá vốn COGS (đ)</label><input id="rwCogs" class="input" type="number" min="0" value="0" /></div>' +
+              '<div class="field"><label class="label">Tồn kho</label><input id="rwStock" class="input" type="number" min="1" value="15" required /></div>' +
+            '</div>' +
+            '<div class="field"><label class="label">Đơn vị / Đối tác</label><input id="rwPartner" class="input" placeholder="Đoàn trường / Căn-tin" /></div>' +
+            '<div class="field"><label class="label">Mô tả ngắn</label><input id="rwDesc" class="input" placeholder="Điều kiện áp dụng..." /></div>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="submit" class="btn btn-primary btn-sm">Lưu phần quà</button>' +
+            '</div>' +
+          '</form>';
+        showGenericModal('Thêm phần quà mới', body, false);
+      }
+
+      function openAddCodeModal() {
+        const body =
+          '<form id="addCodeForm" class="stack-sm">' +
+            '<div class="grid-2">' +
+              '<div class="field"><label class="label">Mã (viết liền, không dấu)</label><input id="cdCode" class="input" placeholder="VD: XANH2026" style="text-transform:uppercase;" required /></div>' +
+              '<div class="field"><label class="label">Loại mã</label><select id="cdType" class="select"><option value="checkin">Check-in tích điểm</option><option value="discount">Giảm giá khi đổi quà</option></select></div>' +
+              '<div class="field"><label class="label">Giá trị (ĐX hoặc %)</label><input id="cdValue" class="input" type="number" min="1" value="15" required /></div>' +
+              '<div class="field"><label class="label">Ví / Kiểu giảm</label><select id="cdSub" class="select"><option value="tq">Check-in: Ví TQ</option><option value="pl">Check-in: Ví PL</option><option value="fixed">Giảm: Cố định (ĐX)</option><option value="percent">Giảm: Phần trăm (%)</option></select></div>' +
+              '<div class="field"><label class="label">Giới hạn mỗi HS</label><input id="cdMaxUser" class="input" type="number" min="1" value="1" required /></div>' +
+              '<div class="field"><label class="label">Tổng lượt toàn trường</label><input id="cdMaxGlobal" class="input" type="number" min="1" value="100" required /></div>' +
+            '</div>' +
+            '<div class="field"><label class="label">Mô tả hiển thị</label><input id="cdLabel" class="input" placeholder="VD: Thưởng ngày hội Môi trường" required /></div>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="submit" class="btn btn-primary btn-sm">Tạo mã</button>' +
+            '</div>' +
+          '</form>';
+        showGenericModal('Tạo mã Check-in / Ưu đãi mới', body, false);
+      }
+
+      function openPrintCardsModal() {
+        const list = getFilteredStudents();
+        const area = document.getElementById('printArea');
+        const title = document.getElementById('printModalTitle');
+        const modal = document.getElementById('printModal');
+        if (!area || !modal || !title) return;
+        title.textContent = 'Phiếu tài khoản học sinh (' + list.length + ' HS)';
+        area.innerHTML =
+          '<div style="text-align:center; margin-bottom:12px; color:#0f2419;">' +
+            '<h3 style="margin:0;">GREENCLASS v8 — LỚP 12C5 · THPT LÊ TRUNG ĐÌNH</h3>' +
+            '<p style="margin:2px 0 0; font-size:12px;">Năm học 2026–2027 · GVCN: Cô Chi (Tin) · Đăng nhập bằng Mã HS hoặc Họ tên</p>' +
+          '</div>' +
+          '<div class="print-grid">' +
+            list.map((s) => (
+              '<div class="print-card">' +
+                '<div style="font-weight:800; font-size:13.5px; color:#047857;">' + esc(s.name) + '</div>' +
+                '<div style="margin-top:4px;">Mã HS: <strong>' + esc(s.id) + '</strong> · Lớp: <strong>' + esc(s.cls) + '</strong></div>' +
+                '<div>Ngày sinh: ' + esc(s.dob || '—') + ' · Mật khẩu: <strong>' + esc(s.pw || '123456') + '</strong></div>' +
+                '<div style="font-size:11px; color:#4b6356; margin-top:4px;">Gợi ý: đổi mật khẩu ngay sau lần đăng nhập đầu tiên.</div>' +
+              '</div>'
+            )).join('') +
+          '</div>';
+        modal.classList.remove('hidden');
+      }
+
+      function exportStudentsCsv() {
+        try {
+          const rows = [['ma_hs', 'ho_ten', 'lop', 'ngay_sinh', 'gioi_tinh', 'lop_truoc', 'ghi_chu', 'diem_pl', 'diem_tq', 'tong_dx', 'trang_thai']];
+          state.students.forEach((s) => {
+            const tot = (Number(s.pl) || 0) + (Number(s.tq) || 0);
+            rows.push([
+              s.id, s.name, s.cls, s.dob || '', s.gender || '', s.prevClass || '', s.note || '',
+              Number(s.pl) || 0, Number(s.tq) || 0, tot, s.locked ? 'Khoa' : 'Hoat dong'
+            ]);
+          });
+          const csv = '\uFEFF' + rows.map((r) => r.map((v) => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n');
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'GreenClass_12C5_export.csv';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Đã xuất tệp CSV danh sách 12C5!');
+        } catch (err) {
+          showToast('Không thể xuất CSV trên trình duyệt này.', true);
+        }
+      }
+
+      /* ============================================================
+         GLOBAL EVENT DELEGATION (Click / Submit / Input / Change)
+         ============================================================ */
+      document.addEventListener('click', function (e) {
+        const el = e.target.closest('[data-action]');
+        if (!el) return;
+        const act = el.getAttribute('data-action');
+
+        if (act === 'toggle-theme') {
+          const cur = document.documentElement.getAttribute('data-theme');
+          applyTheme(cur === 'dark' ? 'light' : 'dark');
+          renderApp();
+        } else if (act === 'close-modal') {
+          closeModal(el.getAttribute('data-modal') || 'genericModal');
+        } else if (act === 'set-auth-mode') {
+          authMode = el.getAttribute('data-mode') || 'student';
+          renderApp();
+        } else if (act === 'pick-login-id') {
+          const inp = document.getElementById('loginIdInput');
+          if (inp) inp.value = el.getAttribute('data-id') || '';
+          const err = document.getElementById('loginErrorBox');
+          if (err) err.classList.add('hidden');
+          const pw = document.getElementById('loginPwInput');
+          if (pw) pw.focus();
+        } else if (act === 'demo-login') {
+          const mode = el.getAttribute('data-mode');
+          const id = el.getAttribute('data-id');
+          const pw = el.getAttribute('data-pw');
+          authMode = mode;
+          renderApp();
+          const idEl = document.getElementById('loginIdInput');
+          const pwEl = document.getElementById('loginPwInput');
+          if (idEl && pwEl) {
+            idEl.value = id;
+            pwEl.value = pw;
+            const form = document.getElementById('loginForm');
+            if (form) form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          }
+        } else if (act === 'logout') {
+          state.session = { role: null, studentId: null };
+          currentTab = 'overview';
+          pendingPhotoDataUrl = '';
+          saveState();
+          renderApp();
+          showToast('Đã đăng xuất.');
+        } else if (act === 'switch-tab') {
+          currentTab = el.getAttribute('data-tab') || 'overview';
+          renderApp();
+        } else if (act === 'open-profile') {
+          openProfileModal();
+        } else if (act === 'open-support') {
+          openSupportModal();
+        } else if (act === 'set-shop-tier') {
+          shopTierFilter = el.getAttribute('data-tier') || 'all';
+          renderApp();
+        } else if (act === 'fill-checkin') {
+          const inp = document.getElementById('checkinInput');
+          if (inp) inp.value = el.getAttribute('data-code') || '';
+        } else if (act === 'open-redeem') {
+          openRedeemModal(el.getAttribute('data-id'));
+        } else if (act === 'apply-redeem-promo') {
+          const inp = document.getElementById('redeemPromoInput');
+          redeemDraft.promoCode = inp ? inp.value.trim().toUpperCase() : '';
+          const body = document.getElementById('genericModalBody');
+          if (body) body.innerHTML = renderRedeemModalBody();
+        } else if (act === 'quick-redeem-promo') {
+          redeemDraft.promoCode = el.getAttribute('data-code') || '';
+          const body = document.getElementById('genericModalBody');
+          if (body) body.innerHTML = renderRedeemModalBody();
+        } else if (act === 'confirm-redeem') {
+          confirmRedeem();
+        } else if (act === 'copy-text') {
+          const text = el.getAttribute('data-text') || '';
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép: ' + text)).catch(() => showToast('Mã: ' + text));
+          } else {
+            showToast('Mã: ' + text);
+          }
+        } else if (act === 'set-sub-filter' && isAdmin()) {
+          adminSubFilter = el.getAttribute('data-filter') || 'pending';
+          renderApp();
+        } else if (act === 'approve-sub' && isAdmin()) {
+          const sub = state.submissions.find((x) => x.id === el.getAttribute('data-id'));
+          if (!sub || sub.status !== 'pending') return;
+          const st = state.students.find((x) => x.id === sub.studentId);
+          sub.status = 'approved';
+          if (st) {
+            st.pl = (Number(st.pl) || 0) + (Number(sub.points) || 0);
+            if (sub.type === 'pet') st.pet = (Number(st.pet) || 0) + (Number(sub.qty) || 0);
+            else if (sub.type === 'can') st.cans = (Number(st.cans) || 0) + (Number(sub.qty) || 0);
+            else if (sub.type === 'paper') st.paperKg = (Number(st.paperKg) || 0) + (Number(sub.qty) || 0);
+            state.activities.unshift({
+              id: 'act_' + Date.now(),
+              studentId: st.id,
+              text: 'Duyệt minh chứng: ' + sub.label,
+              delta: '+' + sub.points + ' ĐX PL',
+              wallet: 'pl',
+              at: nowLabel()
+            });
+          }
+          saveState();
+          renderApp();
+          showToast('Đã duyệt và cộng +' + sub.points + ' ĐX PL!');
+        } else if (act === 'reject-sub' && isAdmin()) {
+          const sub = state.submissions.find((x) => x.id === el.getAttribute('data-id'));
+          if (!sub || sub.status !== 'pending') return;
+          sub.status = 'rejected';
+          saveState();
+          renderApp();
+          showToast('Đã từ chối phiếu minh chứng.');
+        } else if (act === 'set-student-filter' && isAdmin()) {
+          adminStudentFilter = el.getAttribute('data-filter') || 'all';
+          renderApp();
+        } else if (act === 'open-add-student' && isAdmin()) {
+          openAddStudentModal();
+        } else if (act === 'open-bulk-csv' && isAdmin()) {
+          openBulkCsvModal();
+        } else if (act === 'export-csv' && isAdmin()) {
+          exportStudentsCsv();
+        } else if (act === 'open-print-cards' && isAdmin()) {
+          openPrintCardsModal();
+        } else if (act === 'do-print') {
+          window.print();
+        } else if (act === 'open-adjust-pts' && isAdmin()) {
+          openAdjustPointsModal(el.getAttribute('data-id'));
+        } else if (act === 'toggle-lock' && isAdmin()) {
+          const s = state.students.find((x) => x.id === el.getAttribute('data-id'));
+          if (!s) return;
+          s.locked = !s.locked;
+          saveState();
+          renderApp();
+          showToast((s.locked ? 'Đã khóa ' : 'Đã mở khóa ') + s.name);
+        } else if (act === 'reset-pw' && isAdmin()) {
+          const s = state.students.find((x) => x.id === el.getAttribute('data-id'));
+          if (!s) return;
+          s.pw = '123456';
+          saveState();
+          showToast('Đã đặt lại mật khẩu của ' + s.name + ' về 123456.');
+        } else if (act === 'ask-del-student' && isAdmin()) {
+          const s = state.students.find((x) => x.id === el.getAttribute('data-id'));
+          if (!s) return;
+          showGenericModal(
+            'Xóa học sinh?',
+            '<p style="font-size:13.5px;color:var(--text-muted);">Bạn muốn xóa <strong>' + esc(s.name) + '</strong> (<code>' + esc(s.id) + '</code>) cùng dữ liệu liên quan?</p>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="button" class="btn btn-rose btn-sm" data-action="confirm-del-student" data-id="' + esc(s.id) + '">Xác nhận xóa</button>' +
+            '</div>',
+            false
+          );
+        } else if (act === 'confirm-del-student' && isAdmin()) {
+          const id = el.getAttribute('data-id');
+          state.students = state.students.filter((x) => x.id !== id);
+          state.vouchers = state.vouchers.filter((x) => x.studentId !== id);
+          state.submissions = state.submissions.filter((x) => x.studentId !== id);
+          state.activities = state.activities.filter((x) => x.studentId !== id);
+          saveState();
+          closeModal('genericModal');
+          renderApp();
+          showToast('Đã xóa học sinh ' + id + ' và dữ liệu liên quan.');
+        } else if (act === 'mark-voucher-used' && isAdmin()) {
+          const v = state.vouchers.find((x) => x.code === el.getAttribute('data-code'));
+          if (!v) return;
+          v.status = 'used';
+          v.usedAt = nowLabel();
+          saveState();
+          renderApp();
+          showToast('Đã xác nhận sử dụng voucher ' + v.code);
+        } else if (act === 'open-add-reward' && isAdmin()) {
+          openAddRewardModal();
+        } else if (act === 'add-stock' && isAdmin()) {
+          const r = state.rewards.find((x) => x.id === el.getAttribute('data-id'));
+          if (!r) return;
+          r.stock = (Number(r.stock) || 0) + 5;
+          saveState();
+          renderApp();
+          showToast('Đã cộng +5 tồn kho cho ' + r.name);
+        } else if (act === 'toggle-reward' && isAdmin()) {
+          const r = state.rewards.find((x) => x.id === el.getAttribute('data-id'));
+          if (!r) return;
+          r.active = !r.active;
+          saveState();
+          renderApp();
+        } else if (act === 'open-add-code' && isAdmin()) {
+          openAddCodeModal();
+        } else if (act === 'toggle-code' && isAdmin()) {
+          const c = state.codes.find((x) => x.code === el.getAttribute('data-code'));
+          if (!c) return;
+          c.active = !c.active;
+          saveState();
+          renderApp();
+        } else if (act === 'del-code' && isAdmin()) {
+          const code = el.getAttribute('data-code');
+          state.codes = state.codes.filter((x) => x.code !== code);
+          saveState();
+          renderApp();
+          showToast('Đã xóa mã ' + code);
+        } else if (act === 'ask-reset-demo' && isAdmin()) {
+          showGenericModal(
+            'Đặt lại dữ liệu Demo?',
+            '<p style="font-size:13.5px; color:var(--text-muted);">Thao tác này sẽ khôi phục toàn bộ 47 học sinh lớp 12C5 (kèm 11 TK demo), 14 quà, mã sự kiện và thông số Slide 9 về mặc định.</p>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="button" class="btn btn-rose btn-sm" data-action="confirm-reset-demo">Khôi phục</button>' +
+            '</div>',
+            false
+          );
+        } else if (act === 'confirm-reset-demo' && isAdmin()) {
+          const fresh = buildDefaultState();
+          fresh.session = { role: 'admin', studentId: null };
+          state = fresh;
+          saveState();
+          closeModal('genericModal');
+          currentTab = 'overview';
+          renderApp();
+          showToast('Đã khôi phục toàn bộ dữ liệu mẫu lớp 12C5!');
+        }
+      });
+
+      document.addEventListener('submit', function (e) {
+        const form = e.target;
+        if (!form || !form.id) return;
+
+        if (form.id === 'loginForm') {
+          handleLoginSubmit(e);
+        } else if (form.id === 'submitProofForm') {
+          e.preventDefault();
+          const st = getCurrentStudent();
+          if (!st) return;
+          const type = (document.getElementById('proofType') || {}).value || 'pet';
+          const qty = Number((document.getElementById('proofQty') || {}).value) || 0;
+          const note = String((document.getElementById('proofNote') || {}).value || '').trim();
+          const rate = POINT_RATES[type];
+          if (!rate || qty <= 0) {
+            showToast('Số lượng chưa hợp lệ!', true);
+            return;
+          }
+          const pts = Math.round(qty * rate.pts);
+          const label = String(qty).replace('.', ',') + ' ' + rate.unit + ' ' + rate.label.toLowerCase();
+          state.submissions.unshift({
+            id: 'sub_' + Date.now(),
+            studentId: st.id,
+            studentName: st.name,
+            cls: st.cls,
+            type: type,
+            qty: qty,
+            label: label,
+            points: pts,
+            wallet: 'pl',
+            status: 'pending',
+            photo: pendingPhotoDataUrl,
+            note: note,
+            at: nowLabel()
+          });
+          pendingPhotoDataUrl = '';
+          saveState();
+          renderApp();
+          showToast('Đã gửi phiếu "' + label + '" chờ Admin duyệt!');
+        } else if (form.id === 'checkinForm') {
+          e.preventDefault();
+          const st = getCurrentStudent();
+          if (!st) return;
+          const codeStr = String((document.getElementById('checkinInput') || {}).value || '').trim().toUpperCase();
+          const c = state.codes.find((x) => x.code.toUpperCase() === codeStr);
+          if (!c || !c.active) {
+            showToast('Mã không tồn tại hoặc đã tạm ngưng!', true);
+            return;
+          }
+          if (c.type === 'discount') {
+            showToast('Đây là mã giảm giá — hãy dùng trong mục Đổi quà!', true);
+            return;
+          }
+          if ((c.usedBy || []).length >= (Number(c.maxGlobal) || 9999)) {
+            showToast('Mã đã hết lượt toàn trường!', true);
+            return;
+          }
+          if (getUserCodeUses(c, st.id) >= (Number(c.maxPerUser) || 1)) {
+            showToast('Bạn đã dùng hết lượt mã này rồi!', true);
+            return;
+          }
+          if (!Array.isArray(c.usedBy)) c.usedBy = [];
+          c.usedBy.push(st.id);
+          if (c.wallet === 'pl') st.pl = (Number(st.pl) || 0) + (Number(c.value) || 0);
+          else st.tq = (Number(st.tq) || 0) + (Number(c.value) || 0);
+          state.activities.unshift({
+            id: 'act_' + Date.now(),
+            studentId: st.id,
+            text: 'Check-in mã ' + c.code + ' (' + c.label + ')',
+            delta: '+' + c.value + ' ĐX ' + c.wallet.toUpperCase(),
+            wallet: c.wallet,
+            at: nowLabel()
+          });
+          saveState();
+          renderApp();
+          showToast('Nhận +' + c.value + ' ĐX ' + c.wallet.toUpperCase() + ' thành công!');
+        } else if (form.id === 'changePwForm') {
+          e.preventDefault();
+          const st = getCurrentStudent();
+          if (!st) return;
+          const oldPw = (document.getElementById('oldPw') || {}).value || '';
+          const newPw = (document.getElementById('newPw') || {}).value || '';
+          if (oldPw !== String(st.pw || '123456')) {
+            showToast('Mật khẩu hiện tại chưa đúng!', true);
+            return;
+          }
+          if (newPw.length < 4) {
+            showToast('Mật khẩu mới cần tối thiểu 4 ký tự!', true);
+            return;
+          }
+          st.pw = newPw;
+          saveState();
+          closeModal('genericModal');
+          showToast('Đã đổi mật khẩu thành công!');
+        } else if (form.id === 'addStudentForm' && isAdmin()) {
+          e.preventDefault();
+          const id = String((document.getElementById('addStId') || {}).value || '').trim().toUpperCase();
+          const name = String((document.getElementById('addStName') || {}).value || '').trim();
+          if (!id || !name) return;
+          if (state.students.some((s) => s.id.toUpperCase() === id)) {
+            showToast('Mã học sinh đã tồn tại!', true);
+            return;
+          }
+          state.students.push({
+            id: id,
+            name: name,
+            cls: '12C5',
+            dob: String((document.getElementById('addStDob') || {}).value || '').trim(),
+            gender: (document.getElementById('addStGender') || {}).value || 'Nam',
+            prevClass: 'Lớp 11B5',
+            note: String((document.getElementById('addStNote') || {}).value || '').trim(),
+            pw: '123456',
+            pl: Math.max(0, Number((document.getElementById('addStPL') || {}).value) || 0),
+            tq: Math.max(0, Number((document.getElementById('addStTQ') || {}).value) || 0),
+            locked: false,
+            pet: 0,
+            cans: 0,
+            paperKg: 0
+          });
+          saveState();
+          closeModal('genericModal');
+          renderApp();
+          showToast('Đã thêm học sinh ' + name + ' (' + id + ').');
+        } else if (form.id === 'bulkCsvForm' && isAdmin()) {
+          e.preventDefault();
+          const raw = String((document.getElementById('bulkCsvInput') || {}).value || '').trim();
+          if (!raw) return;
+          let added = 0;
+          raw.split(/\r?\n/).forEach((line) => {
+            const cols = line.split(',').map((x) => x.trim());
+            if (cols.length < 2 || !cols[0] || !cols[1]) return;
+            const id = cols[0].toUpperCase();
+            if (state.students.some((s) => s.id.toUpperCase() === id)) return;
+            state.students.push({
+              id: id,
+              name: cols[1],
+              cls: cols[2] || '12C5',
+              dob: '',
+              gender: '',
+              prevClass: '',
+              note: '',
+              pw: cols[3] || '123456',
+              pl: Math.max(0, Number(cols[4]) || 0),
+              tq: Math.max(0, Number(cols[5]) || 0),
+              locked: false,
+              pet: 0,
+              cans: 0,
+              paperKg: 0
+            });
+            added += 1;
+          });
+          saveState();
+          closeModal('genericModal');
+          renderApp();
+          showToast('Đã nhập thành công ' + added + ' học sinh mới.');
+        } else if (form.id === 'adjustPtsForm' && isAdmin()) {
+          e.preventDefault();
+          const id = form.getAttribute('data-id');
+          const st = state.students.find((x) => x.id === id);
+          if (!st) return;
+          const wallet = (document.getElementById('adjWallet') || {}).value || 'pl';
+          const amt = Number((document.getElementById('adjAmount') || {}).value) || 0;
+          const reason = String((document.getElementById('adjReason') || {}).value || '').trim();
+          if (amt === 0) return;
+          st[wallet] = Math.max(0, (Number(st[wallet]) || 0) + amt);
+          state.activities.unshift({
+            id: 'act_' + Date.now(),
+            studentId: st.id,
+            text: 'Admin điều chỉnh: ' + reason,
+            delta: (amt > 0 ? '+' : '') + amt + ' ĐX ' + wallet.toUpperCase(),
+            wallet: wallet,
+            at: nowLabel()
+          });
+          saveState();
+          closeModal('genericModal');
+          renderApp();
+          showToast('Đã cập nhật điểm cho ' + st.name);
+        } else if (form.id === 'addRewardForm' && isAdmin()) {
+          e.preventDefault();
+          const name = String((document.getElementById('rwName') || {}).value || '').trim();
+          if (!name) return;
+          state.rewards.push({
+            id: 'rw_' + Date.now(),
+            name: name,
+            icon: String((document.getElementById('rwIcon') || {}).value || '🎁').trim() || '🎁',
+            tier: (document.getElementById('rwTier') || {}).value || 'privilege',
+            cost: Math.max(10, Number((document.getElementById('rwCost') || {}).value) || 100),
+            cogs: Math.max(0, Number((document.getElementById('rwCogs') || {}).value) || 0),
+            stock: Math.max(1, Number((document.getElementById('rwStock') || {}).value) || 10),
+            partner: String((document.getElementById('rwPartner') || {}).value || '').trim(),
+            desc: String((document.getElementById('rwDesc') || {}).value || '').trim(),
+            active: true
+          });
+          saveState();
+          closeModal('genericModal');
+          renderApp();
+          showToast('Đã thêm phần quà "' + name + '".');
+        } else if (form.id === 'addCodeForm' && isAdmin()) {
+          e.preventDefault();
+          const code = String((document.getElementById('cdCode') || {}).value || '').trim().toUpperCase();
+          const type = (document.getElementById('cdType') || {}).value || 'checkin';
+          const sub = (document.getElementById('cdSub') || {}).value || 'tq';
+          if (!code || state.codes.some((x) => x.code.toUpperCase() === code)) {
+            showToast('Mã trống hoặc đã tồn tại!', true);
+            return;
+          }
+          state.codes.unshift({
+            code: code,
+            type: type,
+            wallet: sub === 'pl' ? 'pl' : 'tq',
+            discountType: sub === 'percent' ? 'percent' : 'fixed',
+            value: Math.max(1, Number((document.getElementById('cdValue') || {}).value) || 10),
+            label: String((document.getElementById('cdLabel') || {}).value || '').trim(),
+            maxPerUser: Math.max(1, Number((document.getElementById('cdMaxUser') || {}).value) || 1),
+            maxGlobal: Math.max(1, Number((document.getElementById('cdMaxGlobal') || {}).value) || 100),
+            usedBy: [],
+            active: true
+          });
+          saveState();
+          closeModal('genericModal');
+          renderApp();
+          showToast('Đã tạo mã "' + code + '".');
+        } else if (form.id === 'adminPinForm' && isAdmin()) {
+          e.preventDefault();
+          const np = String((document.getElementById('newAdminPin') || {}).value || '').trim();
+          if (np.length < 4) {
+            showToast('PIN mới cần ít nhất 4 ký tự!', true);
+            return;
+          }
+          state.adminPin = np;
+          saveState();
+          showToast('Đã cập nhật mã PIN quản trị!');
+          form.reset();
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        const el = e.target;
+        if (!el) return;
+        if (el.id === 'proofQty' || el.id === 'proofType') {
+          const type = (document.getElementById('proofType') || {}).value || 'pet';
+          const qty = Number((document.getElementById('proofQty') || {}).value) || 0;
+          const rate = POINT_RATES[type];
+          const est = document.getElementById('proofEstimate');
+          if (est && rate) {
+            const pts = Math.round(qty * rate.pts);
+            est.textContent = 'Dự kiến: +' + fmtNum(pts) + ' ĐX PL (≈ ' + fmtVnd(pts * RATE_VND) + ')';
+          }
+        } else if (el.id === 'shopSearchInput') {
+          shopSearch = el.value;
+          const caret = el.selectionStart;
+          renderApp();
+          const next = document.getElementById('shopSearchInput');
+          if (next) { next.focus(); next.setSelectionRange(caret, caret); }
+        } else if (el.id === 'adminStudentSearchInput') {
+          adminStudentSearch = el.value;
+          const caret = el.selectionStart;
+          renderApp();
+          const next = document.getElementById('adminStudentSearchInput');
+          if (next) { next.focus(); next.setSelectionRange(caret, caret); }
+        } else if (el.id === 'voucherSearchInput') {
+          voucherSearch = el.value;
+          const caret = el.selectionStart;
+          renderApp();
+          const next = document.getElementById('voucherSearchInput');
+          if (next) { next.focus(); next.setSelectionRange(caret, caret); }
+        } else if (el.classList.contains('s9-input') && isAdmin()) {
+          const key = el.getAttribute('data-key');
+          state.slide9[key] = Math.max(0, Number(el.value) || 0);
+          saveState();
+          const calc = computeSlide9(state.slide9);
+          const box = document.getElementById('slide9Metrics');
+          if (box) {
+            box.innerHTML =
+              '<div class="card-soft"><div class="kpi-label">Doanh thu dự kiến / tháng</div><div style="font-size:19px;font-weight:800;color:var(--green-700);">' + fmtVnd(calc.totalRev) + '</div><div class="kpi-foot">' + fmtNum(calc.monthlyPet) + ' chai PET + giấy + tài trợ</div></div>' +
+              '<div class="card-soft"><div class="kpi-label">Chi phí COGS quà vật lý</div><div style="font-size:19px;font-weight:800;">' + fmtVnd(calc.totalCogs) + '</div><div class="kpi-foot">~' + calc.physRedemptions + ' lượt × ' + fmtVnd(state.slide9.avgCogsVnd) + '</div></div>' +
+              '<div class="card-soft"><div class="kpi-label">Thặng dư quỹ / tháng</div><div style="font-size:19px;font-weight:800;color:' + (calc.surplus >= 0 ? 'var(--green-700)' : 'var(--rose-700)') + ';">' + fmtVnd(calc.surplus) + '</div><div class="kpi-foot">Biên an toàn: ' + calc.marginPct + '%</div></div>' +
+              '<div class="card-soft"><div class="kpi-label">Bảo vệ quỹ</div><div style="font-size:15px;font-weight:800;margin-top:4px;">Khóa ≥50% PL</div><div class="kpi-foot">Ngăn rút quỹ từ điểm thói quen</div></div>';
+          }
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        const el = e.target;
+        if (!el) return;
+        if (el.id === 'proofType') {
+          const qty = Number((document.getElementById('proofQty') || {}).value) || 0;
+          const rate = POINT_RATES[el.value];
+          const est = document.getElementById('proofEstimate');
+          if (est && rate) {
+            const pts = Math.round(qty * rate.pts);
+            est.textContent = 'Dự kiến: +' + fmtNum(pts) + ' ĐX PL (≈ ' + fmtVnd(pts * RATE_VND) + ')';
+          }
+        } else if (el.id === 'proofPhoto' && el.files && el.files[0]) {
+          const file = el.files[0];
+          if (file.size > MAX_PHOTO_BYTES) {
+            showToast('Ảnh hơi lớn (>1,8MB), vui lòng chọn ảnh nhẹ hơn.', true);
+            el.value = '';
+            return;
+          }
+          try {
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              pendingPhotoDataUrl = String((ev.target && ev.target.result) || '');
+              renderApp();
+            };
+            reader.readAsDataURL(file);
+          } catch (err) {
+            showToast('Không đọc được tệp ảnh.', true);
+          }
+        }
+      });
+
+      // Boot
+      initTheme();
+      renderApp();
+    })();
+  </script>
+</body>
+</html>
