@@ -670,6 +670,65 @@
       color: var(--text-subtle);
       padding: 16px 0 28px;
     }
+
+    /* Firebase RTDB Sync Status Pill */
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .sync-pill:hover { background: var(--surface-alt); }
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-subtle);
+      flex-shrink: 0;
+    }
+    .sync-pill.live {
+      background: var(--green-50);
+      color: var(--green-700);
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+    .sync-pill.live .sync-dot {
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+    }
+    .sync-pill.syncing {
+      background: var(--sky-50);
+      color: var(--sky-700);
+      border-color: rgba(14, 165, 233, 0.32);
+    }
+    .sync-pill.syncing .sync-dot {
+      background: #0ea5e9;
+      animation: gcSyncPulse 1s infinite ease-in-out;
+    }
+    .sync-pill.polling {
+      background: var(--amber-50);
+      color: var(--amber-700);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+    .sync-pill.polling .sync-dot { background: #f59e0b; }
+    .sync-pill.rules_error, .sync-pill.offline {
+      background: var(--rose-50);
+      color: var(--rose-700);
+      border-color: rgba(244, 63, 94, 0.32);
+    }
+    .sync-pill.rules_error .sync-dot, .sync-pill.offline .sync-dot { background: #f43f5e; }
+    @keyframes gcSyncPulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
   </style>
 </head>
 <body>
@@ -714,6 +773,9 @@
          ============================================================ */
       const STORAGE_KEY = 'greenclass_v8_12c5_only';
       const THEME_KEY = 'greenclass_v8_theme';
+      const FB_DB_URL = 'https://greenclass-e3ba0-default-rtdb.asia-southeast1.firebasedatabase.app';
+      const FB_ROOT = 'greenclass_v8_12c5';
+      const FB_POLL_MS = 10000;
       const RATE_VND = 50; // 1 Điểm Xanh (ĐX) = 50 VNĐ bảo chứng từ phế liệu thực
       const ADMIN_PIN_DEFAULT = '1234';
       const MAX_PHOTO_BYTES = 100 * 1024 * 1024; // dưới 100 MB (104.857.600 bytes)
@@ -848,6 +910,16 @@
       let isProcessingPhoto = false;
       let photoLoadToken = 0;
       let redeemDraft = { rewardId: null, promoCode: '' };
+      let fbStatus = 'syncing'; // syncing | live | polling | offline | rules_error
+      let fbLastSyncAt = '';
+      let fbLastError = '';
+      let fbRemoteCache = null;
+      let fbEventSource = null;
+      let fbPollTimer = null;
+      let fbHydrateTimer = null;
+      let fbSlide9Timer = null;
+      let fbPendingRerender = false;
+      let fbWriteInFlight = 0;
 
       /* ============================================================
          SAFE HELPERS (Storage, Formatting, Vietnamese Normalization)
@@ -994,6 +1066,539 @@
         }
       }
 
+      /* ============================================================
+         FIREBASE REALTIME DATABASE SYNC (REST + SSE EventSource)
+         ============================================================ */
+      function fbKey(raw) {
+        return String(raw == null ? '' : raw).replace(/[.#$\[\]\/]/g, '_').trim() || '_';
+      }
+
+      function fbUrl(subPath) {
+        const clean = subPath ? '/' + String(subPath).replace(/^\/+/, '') : '';
+        return FB_DB_URL + '/' + FB_ROOT + clean + '.json';
+      }
+
+      function fbClean(val) {
+        try {
+          return JSON.parse(JSON.stringify(val));
+        } catch (e) {
+          return null;
+        }
+      }
+
+      function fbToList(node) {
+        if (!node) return [];
+        if (Array.isArray(node)) return node.filter((x) => x != null && typeof x === 'object');
+        if (typeof node === 'object') return Object.values(node).filter((x) => x != null && typeof x === 'object');
+        return [];
+      }
+
+      function fbToStringList(node) {
+        if (!node) return [];
+        if (Array.isArray(node)) return node.filter((x) => x != null).map(String);
+        if (typeof node === 'object') return Object.values(node).filter((x) => x != null).map(String);
+        return [];
+      }
+
+      function fbNumericSuffix(id) {
+        const m = String(id || '').match(/(\d+)$/);
+        return m ? Number(m[1]) : 999999;
+      }
+
+      function fbTimestampOf(item) {
+        if (item && Number(item.createdAtMs) > 0) return Number(item.createdAtMs);
+        const m = String((item && item.id) || '').match(/_(\d{12,})/);
+        if (m) return Number(m[1]);
+        const dMatch = String((item && (item.createdAt || item.at)) || '').match(/(\d{2}):(\d{2})\s+(\d{2})\/(\d{2})\/(\d{4})/);
+        if (dMatch) {
+          return new Date(Number(dMatch[5]), Number(dMatch[4]) - 1, Number(dMatch[3]), Number(dMatch[1]), Number(dMatch[2])).getTime() || 0;
+        }
+        return 0;
+      }
+
+      function stateToFirebasePayload(st) {
+        const baseNow = Date.now();
+        const studentsMap = {};
+        (st.students || []).forEach((s, idx) => {
+          if (!s || !s.id) return;
+          studentsMap[fbKey(s.id)] = Object.assign({}, s, { order: Number.isFinite(Number(s.order)) ? Number(s.order) : idx + 1 });
+        });
+        const rewardsMap = {};
+        (st.rewards || []).forEach((r, idx) => {
+          if (!r || !r.id) return;
+          rewardsMap[fbKey(r.id)] = Object.assign({}, r, { order: Number.isFinite(Number(r.order)) ? Number(r.order) : idx + 1 });
+        });
+        const codesMap = {};
+        (st.codes || []).forEach((c, idx) => {
+          if (!c || !c.code) return;
+          codesMap[fbKey(c.code)] = Object.assign({}, c, {
+            usedBy: fbToStringList(c.usedBy),
+            order: Number.isFinite(Number(c.order)) ? Number(c.order) : idx + 1
+          });
+        });
+        const vouchersMap = {};
+        (st.vouchers || []).forEach((v, idx) => {
+          if (!v || !v.code) return;
+          vouchersMap[fbKey(v.code)] = Object.assign({}, v, {
+            createdAtMs: fbTimestampOf(v) || (baseNow - idx * 1000)
+          });
+        });
+        const submissionsMap = {};
+        (st.submissions || []).forEach((sub, idx) => {
+          if (!sub || !sub.id) return;
+          submissionsMap[fbKey(sub.id)] = Object.assign({}, sub, {
+            createdAtMs: fbTimestampOf(sub) || (baseNow - idx * 1000)
+          });
+        });
+        const activitiesMap = {};
+        (st.activities || []).forEach((act, idx) => {
+          if (!act || !act.id) return;
+          activitiesMap[fbKey(act.id)] = Object.assign({}, act, {
+            createdAtMs: fbTimestampOf(act) || (baseNow - idx * 1000)
+          });
+        });
+        return fbClean({
+          version: 8,
+          adminPin: st.adminPin || ADMIN_PIN_DEFAULT,
+          updatedAt: Date.now(),
+          slide9: st.slide9 || buildDefaultState().slide9,
+          students: studentsMap,
+          rewards: rewardsMap,
+          codes: codesMap,
+          vouchers: vouchersMap,
+          submissions: submissionsMap,
+          activities: activitiesMap
+        });
+      }
+
+      function fbApplyPath(root, path, data, isPatch) {
+        const cleanRoot = (root && typeof root === 'object') ? root : {};
+        const segs = String(path || '/').split('/').filter(Boolean);
+        if (segs.length === 0) {
+          if (!isPatch) {
+            return (data && typeof data === 'object') ? fbClean(data) : {};
+          }
+          if (data && typeof data === 'object') {
+            Object.keys(data).forEach((k) => {
+              const parts = k.split('/').filter(Boolean);
+              if (parts.length === 0) return;
+              let cursor = cleanRoot;
+              for (let i = 0; i < parts.length - 1; i++) {
+                if (!cursor[parts[i]] || typeof cursor[parts[i]] !== 'object') cursor[parts[i]] = {};
+                cursor = cursor[parts[i]];
+              }
+              const leaf = parts[parts.length - 1];
+              if (data[k] === null) delete cursor[leaf];
+              else cursor[leaf] = fbClean(data[k]);
+            });
+          }
+          return cleanRoot;
+        }
+        let cursor = cleanRoot;
+        for (let i = 0; i < segs.length - 1; i++) {
+          if (!cursor[segs[i]] || typeof cursor[segs[i]] !== 'object') {
+            if (data === null && !isPatch) return cleanRoot;
+            cursor[segs[i]] = {};
+          }
+          cursor = cursor[segs[i]];
+        }
+        const leaf = segs[segs.length - 1];
+        if (!isPatch) {
+          if (data === null) delete cursor[leaf];
+          else cursor[leaf] = fbClean(data);
+        } else if (data && typeof data === 'object') {
+          if (!cursor[leaf] || typeof cursor[leaf] !== 'object') cursor[leaf] = {};
+          Object.keys(data).forEach((k) => {
+            const parts = k.split('/').filter(Boolean);
+            let sub = cursor[leaf];
+            for (let j = 0; j < parts.length - 1; j++) {
+              if (!sub[parts[j]] || typeof sub[parts[j]] !== 'object') sub[parts[j]] = {};
+              sub = sub[parts[j]];
+            }
+            const subLeaf = parts[parts.length - 1];
+            if (data[k] === null) delete sub[subLeaf];
+            else sub[subLeaf] = fbClean(data[k]);
+          });
+        }
+        return cleanRoot;
+      }
+
+      function fbStatusMeta() {
+        if (fbStatus === 'live') return { label: 'Live · Firebase', cls: 'live', desc: 'Đang đồng bộ thời gian thực qua Firebase RTDB.' };
+        if (fbStatus === 'syncing') return { label: 'Đang đồng bộ...', cls: 'syncing', desc: 'Đang kết nối với Firebase Realtime Database...' };
+        if (fbStatus === 'polling') return { label: 'Đồng bộ 10s', cls: 'polling', desc: 'Kết nối luồng trực tiếp gián đoạn, đang tự làm mới mỗi 10 giây.' };
+        if (fbStatus === 'rules_error') return { label: 'Cần mở Rules', cls: 'rules_error', desc: 'Firebase từ chối quyền đọc/ghi (401/403). Bấm để xem hướng dẫn bật Rules.' };
+        return { label: 'Ngoại tuyến', cls: 'offline', desc: 'Mất kết nối mạng, dữ liệu tạm lưu trên thiết bị này.' };
+      }
+
+      function renderSyncPillMarkup() {
+        const meta = fbStatusMeta();
+        return (
+          '<button type="button" class="sync-pill ' + meta.cls + '" data-sync-pill="1" data-action="open-sync-modal" title="' + esc(meta.desc) + '">' +
+            '<span class="sync-dot"></span>' +
+            '<span data-sync-label="1">' + esc(meta.label) + '</span>' +
+          '</button>'
+        );
+      }
+
+      function fbUpdatePillDom() {
+        const meta = fbStatusMeta();
+        document.querySelectorAll('[data-sync-pill="1"]').forEach((btn) => {
+          btn.className = 'sync-pill ' + meta.cls;
+          btn.title = meta.desc;
+          const lbl = btn.querySelector('[data-sync-label="1"]');
+          if (lbl) lbl.textContent = meta.label;
+        });
+        const cardStatus = document.getElementById('fbCardStatus');
+        if (cardStatus) cardStatus.textContent = meta.label + (fbLastSyncAt ? ' · Cập nhật lúc ' + fbLastSyncAt : '');
+        const cardDesc = document.getElementById('fbCardDesc');
+        if (cardDesc) cardDesc.textContent = meta.desc + (fbLastError ? ' (' + fbLastError + ')' : '');
+      }
+
+      function fbSetStatus(status, errMsg) {
+        fbStatus = status;
+        if (errMsg !== undefined) fbLastError = errMsg || '';
+        fbUpdatePillDom();
+      }
+
+      function canSafelyRerender() {
+        if (!state.session || !state.session.role) return false;
+        const gm = document.getElementById('genericModal');
+        const pm = document.getElementById('printModal');
+        if (gm && !gm.classList.contains('hidden')) return false;
+        if (pm && !pm.classList.contains('hidden')) return false;
+        if (isProcessingPhoto || pendingPhotoDataUrl) return false;
+        const active = document.activeElement;
+        if (active && ['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName)) return false;
+        return true;
+      }
+
+      function fbHydrateRemote(remote, isLiveEvent) {
+        if (!remote || typeof remote !== 'object') return;
+        const studentsList = fbToList(remote.students);
+        if (studentsList.length === 0) return;
+
+        const def = buildDefaultState();
+        studentsList.forEach((s) => {
+          if (s.id === 'HS12C535' && s.note === 'Chuyển trường') s.note = 'Chuyển về · TN1';
+          if (s.id === 'HS12C513' && normalizeVN(s.name) === 'ha thanh kiem') s.name = 'Hạ Thanh Khiêm';
+          if (s.id === 'HS12C534') s.name = 'Hứa Huỳnh Hòa Thanh Phong';
+          if (s.id === 'HS12C536') s.name = 'Nguyễn Trương Thanh Phương';
+          s.pl = Number(s.pl) || 0;
+          s.tq = Number(s.tq) || 0;
+          s.pet = Number(s.pet) || 0;
+          s.cans = Number(s.cans) || 0;
+          s.paperKg = Number(s.paperKg) || 0;
+          s.locked = Boolean(s.locked);
+          s.pw = String(s.pw || '123456');
+        });
+        studentsList.sort((a, b) => {
+          const oa = Number.isFinite(Number(a.order)) ? Number(a.order) : fbNumericSuffix(a.id);
+          const ob = Number.isFinite(Number(b.order)) ? Number(b.order) : fbNumericSuffix(b.id);
+          if (oa !== ob) return oa - ob;
+          return String(a.id || '').localeCompare(String(b.id || ''));
+        });
+
+        const rewardsList = remote.rewards ? fbToList(remote.rewards) : def.rewards;
+        rewardsList.sort((a, b) => {
+          const oa = Number.isFinite(Number(a.order)) ? Number(a.order) : fbNumericSuffix(a.id);
+          const ob = Number.isFinite(Number(b.order)) ? Number(b.order) : fbNumericSuffix(b.id);
+          if (oa !== ob) return oa - ob;
+          return String(a.id || '').localeCompare(String(b.id || ''));
+        });
+
+        const codesList = remote.codes ? fbToList(remote.codes).map((c) => Object.assign({}, c, {
+          usedBy: fbToStringList(c.usedBy),
+          active: c.active !== false
+        })) : def.codes;
+        codesList.sort((a, b) => {
+          const oa = Number.isFinite(Number(a.order)) ? Number(a.order) : 999999;
+          const ob = Number.isFinite(Number(b.order)) ? Number(b.order) : 999999;
+          if (oa !== ob) return oa - ob;
+          return String(a.code || '').localeCompare(String(b.code || ''));
+        });
+
+        const vouchersList = remote.vouchers ? fbToList(remote.vouchers) : [];
+        vouchersList.sort((a, b) => fbTimestampOf(b) - fbTimestampOf(a));
+
+        const submissionsList = remote.submissions ? fbToList(remote.submissions) : [];
+        submissionsList.sort((a, b) => fbTimestampOf(b) - fbTimestampOf(a));
+
+        const activitiesList = remote.activities ? fbToList(remote.activities) : [];
+        activitiesList.sort((a, b) => fbTimestampOf(b) - fbTimestampOf(a));
+
+        state = {
+          version: Number(remote.version) || 8,
+          adminPin: String(remote.adminPin || ADMIN_PIN_DEFAULT),
+          session: state.session || { role: null, studentId: null },
+          slide9: (remote.slide9 && typeof remote.slide9 === 'object') ? Object.assign({}, def.slide9, remote.slide9) : def.slide9,
+          students: studentsList,
+          rewards: rewardsList,
+          codes: codesList,
+          vouchers: vouchersList,
+          submissions: submissionsList,
+          activities: activitiesList
+        };
+
+        fbLastSyncAt = nowLabel();
+        saveState();
+        fbUpdatePillDom();
+
+        if (!isLiveEvent || fbWriteInFlight === 0) {
+          if (canSafelyRerender()) {
+            fbPendingRerender = false;
+            renderApp();
+          } else {
+            fbPendingRerender = true;
+          }
+        }
+      }
+
+      async function fbRequest(method, subPath, body) {
+        const opts = {
+          method: method,
+          cache: 'no-store',
+          headers: { 'Accept': 'application/json' }
+        };
+        if (body !== undefined) {
+          opts.headers['Content-Type'] = 'application/json';
+          opts.body = JSON.stringify(body);
+        }
+        try {
+          const resp = await fetch(fbUrl(subPath), opts);
+          if (resp.status === 401 || resp.status === 403) {
+            fbSetStatus('rules_error', 'HTTP ' + resp.status);
+            return { ok: false, status: resp.status, error: 'Bị chặn quyền đọc/ghi trên Firebase Rules (HTTP ' + resp.status + ').' };
+          }
+          if (!resp.ok) {
+            fbSetStatus('offline', 'HTTP ' + resp.status);
+            return { ok: false, status: resp.status, error: 'Lỗi Firebase HTTP ' + resp.status };
+          }
+          const txt = await resp.text();
+          return { ok: true, status: resp.status, data: txt ? JSON.parse(txt) : null };
+        } catch (err) {
+          fbSetStatus('offline', err && err.message ? err.message : 'Network error');
+          return { ok: false, status: 0, error: 'Không kết nối được Firebase.' };
+        }
+      }
+
+      async function fbPatchRoot(patchObj) {
+        const cleanPatch = fbClean(Object.assign({}, patchObj, { updatedAt: Date.now() }));
+        if (!cleanPatch) return false;
+        // Safety guard: never send partial PATCH to an uninitialized empty DB node
+        if (!fbRemoteCache || !fbRemoteCache.students) {
+          const check = await fbRequest('GET', '');
+          if (check.ok && check.data === null) {
+            return await fbReplaceAll(state, true);
+          }
+          if (check.ok && check.data && typeof check.data === 'object') {
+            fbRemoteCache = check.data;
+          }
+        }
+        // Optimistically keep local cache consistent if available
+        if (fbRemoteCache && typeof fbRemoteCache === 'object') {
+          fbRemoteCache = fbApplyPath(fbRemoteCache, '/', cleanPatch, true);
+        }
+        fbWriteInFlight += 1;
+        const res = await fbRequest('PATCH', '', cleanPatch);
+        fbWriteInFlight = Math.max(0, fbWriteInFlight - 1);
+        if (res.ok) {
+          fbLastSyncAt = nowLabel();
+          fbLastError = '';
+          if (fbStatus !== 'live' && fbStatus !== 'polling') {
+            fbSetStatus(fbEventSource && fbEventSource.readyState === 1 ? 'live' : 'polling', '');
+          } else {
+            fbUpdatePillDom();
+          }
+          return true;
+        }
+        if (res.status === 413) {
+          showToast('Ảnh quá lớn khi gửi lên Firebase, hãy chọn ảnh nhẹ hơn!', true);
+        } else if (res.status === 401 || res.status === 403) {
+          showToast('Chưa mở Firebase Rules — dữ liệu chỉ đang lưu tạm trên máy này!', true);
+        } else {
+          showToast('Chưa đồng bộ được Firebase — đã lưu tạm trên máy này.', true);
+        }
+        return false;
+      }
+
+      async function fbReplaceAll(localState, silent) {
+        const payload = stateToFirebasePayload(localState);
+        fbWriteInFlight += 1;
+        fbSetStatus('syncing', '');
+        const res = await fbRequest('PUT', '', payload);
+        fbWriteInFlight = Math.max(0, fbWriteInFlight - 1);
+        if (res.ok) {
+          fbRemoteCache = payload;
+          fbLastSyncAt = nowLabel();
+          fbSetStatus(fbEventSource && fbEventSource.readyState === 1 ? 'live' : 'polling', '');
+          if (!silent) showToast('Đã đẩy toàn bộ dữ liệu lớp 12C5 lên Firebase!');
+          return true;
+        }
+        if (!silent) showToast(res.error || 'Không thể đẩy dữ liệu lên Firebase!', true);
+        return false;
+      }
+
+      function fbStopPolling() {
+        if (fbPollTimer) {
+          clearInterval(fbPollTimer);
+          fbPollTimer = null;
+        }
+      }
+
+      function fbStartPolling() {
+        if (fbPollTimer) return;
+        fbPollTimer = setInterval(() => {
+          if (document.hidden) return;
+          fbPull(false);
+        }, FB_POLL_MS);
+      }
+
+      function fbCloseStream() {
+        if (fbEventSource) {
+          try { fbEventSource.close(); } catch (e) { /* ignore */ }
+          fbEventSource = null;
+        }
+      }
+
+      function fbScheduleHydrate(isLiveEvent) {
+        if (fbHydrateTimer) clearTimeout(fbHydrateTimer);
+        fbHydrateTimer = setTimeout(() => {
+          if (fbRemoteCache && fbRemoteCache.students) {
+            fbHydrateRemote(fbRemoteCache, isLiveEvent);
+          }
+        }, 60);
+      }
+
+      function fbStartStream() {
+        if (typeof EventSource === 'undefined') {
+          fbSetStatus('polling', '');
+          fbStartPolling();
+          return;
+        }
+        if (fbEventSource && fbEventSource.readyState !== 2) return;
+        fbCloseStream();
+        try {
+          const es = new EventSource(fbUrl(''));
+          fbEventSource = es;
+
+          es.addEventListener('put', function (ev) {
+            try {
+              const msg = JSON.parse(ev.data || '{}');
+              fbStopPolling();
+              fbSetStatus('live', '');
+              if (msg.path === '/' && msg.data === null) {
+                // Node was cleared remotely; re-seed only if user didn't just open empty db
+                fbRemoteCache = {};
+                return;
+              }
+              fbRemoteCache = fbApplyPath(fbRemoteCache || {}, msg.path || '/', msg.data, false);
+              fbScheduleHydrate(true);
+            } catch (e) { /* ignore malformed SSE chunk */ }
+          });
+
+          es.addEventListener('patch', function (ev) {
+            try {
+              const msg = JSON.parse(ev.data || '{}');
+              fbStopPolling();
+              fbSetStatus('live', '');
+              fbRemoteCache = fbApplyPath(fbRemoteCache || {}, msg.path || '/', msg.data, true);
+              fbScheduleHydrate(true);
+            } catch (e) { /* ignore */ }
+          });
+
+          es.addEventListener('cancel', function () {
+            fbCloseStream();
+            fbSetStatus('rules_error', 'SSE cancelled');
+          });
+
+          es.addEventListener('auth_revoked', function () {
+            fbCloseStream();
+            fbSetStatus('rules_error', 'Auth revoked');
+          });
+
+          es.onerror = function () {
+            fbCloseStream();
+            if (fbStatus !== 'rules_error') {
+              fbSetStatus('polling', '');
+              fbStartPolling();
+            }
+          };
+        } catch (err) {
+          fbSetStatus('polling', '');
+          fbStartPolling();
+        }
+      }
+
+      async function fbPull(manual) {
+        if (manual) fbSetStatus('syncing', '');
+        const res = await fbRequest('GET', '');
+        if (!res.ok) {
+          if (res.status !== 401 && res.status !== 403) fbStartPolling();
+          if (manual) showToast(res.error || 'Chưa kết nối được Firebase.', true);
+          return false;
+        }
+        if (res.data === null) {
+          const ok = await fbReplaceAll(state, true);
+          if (ok) {
+            fbStartStream();
+            if (manual) showToast('Database trống — đã khởi tạo dữ liệu mẫu lên Firebase!');
+          }
+          return ok;
+        }
+        fbRemoteCache = res.data;
+        fbHydrateRemote(res.data, false);
+        fbSetStatus(fbEventSource && fbEventSource.readyState === 1 ? 'live' : 'polling', '');
+        fbStartStream();
+        if (manual) showToast('Đã đồng bộ dữ liệu mới nhất từ Firebase!');
+        return true;
+      }
+
+      function fbScheduleSlide9Sync(key, val) {
+        if (fbSlide9Timer) clearTimeout(fbSlide9Timer);
+        fbSlide9Timer = setTimeout(() => {
+          const patch = {};
+          patch['slide9/' + fbKey(key)] = val;
+          fbPatchRoot(patch);
+        }, 400);
+      }
+
+      function openSyncStatusModal() {
+        const meta = fbStatusMeta();
+        const rulesSnippet = JSON.stringify({
+          rules: {
+            greenclass_v8_12c5: {
+              '.read': true,
+              '.write': true
+            }
+          }
+        }, null, 2);
+        const badgeCls = meta.cls === 'live' ? 'badge-green' : (meta.cls === 'syncing' ? 'badge-sky' : (meta.cls === 'polling' ? 'badge-amber' : 'badge-rose'));
+        showGenericModal(
+          'Đồng bộ Cloud (Firebase Realtime DB)',
+          '<div class="stack-sm" style="font-size:13.5px;">' +
+            '<div class="card-soft row-between">' +
+              '<div><strong>Trạng thái hiện tại</strong><div style="font-size:12px;color:var(--text-muted);margin-top:2px;">' + esc(meta.desc) + (fbLastSyncAt ? ' · Lần cuối: ' + esc(fbLastSyncAt) : '') + '</div></div>' +
+              '<span class="badge ' + badgeCls + '">' + esc(meta.label) + '</span>' +
+            '</div>' +
+            '<div class="card-soft" style="font-size:12.5px;">' +
+              '<div><strong>Endpoint:</strong> <code style="word-break:break-all;">' + esc(FB_DB_URL + '/' + FB_ROOT) + '</code></div>' +
+              '<div style="color:var(--text-muted);margin-top:4px;">Mọi thao tác gửi minh chứng, duyệt phiếu, check-in, đổi quà và sửa danh sách sẽ đồng bộ tự động giữa mọi điện thoại/máy tính.</div>' +
+            '</div>' +
+            '<div class="stack-sm" style="gap:6px;">' +
+              '<div class="row-between"><strong style="font-size:13px;">Firebase Rules (thí điểm lớp 12C5)</strong><button type="button" class="btn btn-outline btn-xs" data-action="copy-text" data-text="' + esc(rulesSnippet) + '">Sao chép Rules JSON</button></div>' +
+              '<pre style="margin:0;padding:10px 12px;border-radius:10px;background:var(--surface-alt);border:1px solid var(--border);font-size:11.5px;overflow:auto;">' + esc(rulesSnippet) + '</pre>' +
+              '<div style="font-size:11.5px;color:var(--text-muted);">Nếu hiện <strong>Cần mở Rules</strong>: vào Firebase Console → Realtime Database → tab <strong>Rules</strong> → dán đoạn trên rồi bấm <strong>Publish</strong>. Khi mở rộng toàn trường, hãy bật Firebase Authentication để khóa quyền ghi.</div>' +
+            '</div>' +
+            '<div class="row" style="justify-content:flex-end;margin-top:4px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="fb-sync-now">Đồng bộ ngay</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="close-modal" data-modal="genericModal">Đóng</button>' +
+            '</div>' +
+          '</div>',
+          false
+        );
+      }
+
       function applyTheme(theme) {
         const t = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', t);
@@ -1049,6 +1654,10 @@
       function closeModal(id) {
         const el = document.getElementById(id || 'genericModal');
         if (el) el.classList.add('hidden');
+        if (fbPendingRerender && canSafelyRerender()) {
+          fbPendingRerender = false;
+          renderApp();
+        }
       }
 
       function generateVoucherCode(cls) {
@@ -1277,7 +1886,10 @@
                     '<h2 style="margin:0; font-size:20px; font-weight:800;">Đăng nhập hệ thống</h2>' +
                     '<p class="card-sub">Gõ mã HS hoặc họ tên không dấu đều được.</p>' +
                   '</div>' +
-                  '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-theme">' + (isDark ? 'Sáng' : 'Tối') + '</button>' +
+                  '<div class="row" style="gap:6px;">' +
+                    renderSyncPillMarkup() +
+                    '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-theme">' + (isDark ? 'Sáng' : 'Tối') + '</button>' +
+                  '</div>' +
                 '</div>' +
 
                 '<div class="segmented" role="tablist">' +
@@ -1339,6 +1951,7 @@
                   '</div>' +
                 '</div>' +
                 '<div class="row" style="gap:8px;">' +
+                  renderSyncPillMarkup() +
                   '<button type="button" class="btn btn-outline btn-xs" data-action="toggle-theme">' + (isDark ? 'Sáng' : 'Tối') + '</button>' +
                   (isAdmin()
                     ? '<span class="badge badge-sky">' + esc(userLabel) + '</span>'
@@ -1963,8 +2576,26 @@
                 '</form>' +
               '</div>' +
               '<div class="card stack-sm row-between">' +
-                '<div><h3 class="card-title" style="color:var(--rose-700);">Khôi phục dữ liệu mẫu ban đầu</h3><p class="card-sub">Đưa 47 học sinh lớp 12C5 (kèm 11 TK demo), 14 quà, mã sự kiện &amp; kịch bản Slide 9 về mặc định.</p></div>' +
+                '<div><h3 class="card-title" style="color:var(--rose-700);">Khôi phục dữ liệu mẫu ban đầu</h3><p class="card-sub">Đưa 47 học sinh lớp 12C5 (kèm 11 TK demo), 14 quà, mã sự kiện &amp; kịch bản Slide 9 về mặc định (đồng bộ cả Cloud).</p></div>' +
                 '<button type="button" class="btn btn-rose btn-sm" data-action="ask-reset-demo">Khôi phục mặc định</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="card stack-sm">' +
+              '<div class="row-between">' +
+                '<div>' +
+                  '<h3 class="card-title">Đồng bộ Đám mây (Firebase Realtime Database)</h3>' +
+                  '<p class="card-sub" id="fbCardDesc">' + esc(fbStatusMeta().desc + (fbLastError ? ' (' + fbLastError + ')' : '')) + '</p>' +
+                '</div>' +
+                '<span class="badge ' + (fbStatus === 'live' ? 'badge-green' : (fbStatus === 'syncing' ? 'badge-sky' : (fbStatus === 'polling' ? 'badge-amber' : 'badge-rose'))) + '" id="fbCardStatus">' + esc(fbStatusMeta().label + (fbLastSyncAt ? ' · Cập nhật lúc ' + fbLastSyncAt : '')) + '</span>' +
+              '</div>' +
+              '<div class="card-soft" style="font-size:12.5px;word-break:break-all;">' +
+                '<strong>Node lưu trữ:</strong> <code>' + esc(FB_DB_URL + '/' + FB_ROOT) + '</code>' +
+              '</div>' +
+              '<div class="row">' +
+                '<button type="button" class="btn btn-primary btn-sm" data-action="fb-sync-now">Kéo dữ liệu mới từ Cloud</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-action="ask-fb-push-all">Đẩy toàn bộ máy này lên Cloud</button>' +
+                '<button type="button" class="btn btn-soft btn-sm" data-action="open-sync-modal">Xem Rules &amp; Trạng thái</button>' +
               '</div>' +
             '</div>' +
           '</div>'
@@ -1988,7 +2619,7 @@
           const tabs = [
             { id: 'overview', label: 'Tổng quan' },
             { id: 'approvals', label: 'Duyệt phiếu', badge: pendingCount > 0 ? String(pendingCount) : '' },
-            { id: 'students', label: 'DS Học sinh (47)' },
+            { id: 'students', label: 'DS Học sinh (' + state.students.length + ')' },
             { id: 'vouchers', label: 'Voucher' },
             { id: 'rewards', label: 'Quà & Mã SK' },
             { id: 'leaderboard', label: 'Xếp hạng' },
@@ -2196,8 +2827,9 @@
           res.promoObj.usedBy.push(student.id);
         }
 
+        const nowMs = Date.now();
         const code = generateVoucherCode(student.cls);
-        state.vouchers.unshift({
+        const newVoucher = {
           code: code,
           studentId: student.id,
           studentName: student.name,
@@ -2209,18 +2841,32 @@
           cogs: Number(reward.cogs) || 0,
           status: 'unused',
           createdAt: nowLabel(),
+          createdAtMs: nowMs,
           usedAt: ''
-        });
-        state.activities.unshift({
-          id: 'act_' + Date.now(),
+        };
+        const newAct = {
+          id: 'act_' + nowMs + '_' + Math.floor(Math.random() * 1000),
           studentId: student.id,
           text: 'Đổi ' + reward.name + ' (' + code + ')',
           delta: '-' + res.finalCost + ' ĐX',
           wallet: res.plPay >= res.tqPay && reward.tier === 'physical' ? 'pl' : 'tq',
-          at: nowLabel()
-        });
+          at: nowLabel(),
+          createdAtMs: nowMs
+        };
+        state.vouchers.unshift(newVoucher);
+        state.activities.unshift(newAct);
 
         saveState();
+        const fbPatch = {};
+        fbPatch['students/' + fbKey(student.id) + '/pl'] = student.pl;
+        fbPatch['students/' + fbKey(student.id) + '/tq'] = student.tq;
+        fbPatch['rewards/' + fbKey(reward.id) + '/stock'] = reward.stock;
+        if (res.promoObj) {
+          fbPatch['codes/' + fbKey(res.promoObj.code) + '/usedBy'] = res.promoObj.usedBy;
+        }
+        fbPatch['vouchers/' + fbKey(newVoucher.code)] = newVoucher;
+        fbPatch['activities/' + fbKey(newAct.id)] = newAct;
+        fbPatchRoot(fbPatch);
         closeModal('genericModal');
         currentTab = 'vouchers';
         renderApp();
@@ -2463,6 +3109,23 @@
           openProfileModal();
         } else if (act === 'open-support') {
           openSupportModal();
+        } else if (act === 'open-sync-modal') {
+          openSyncStatusModal();
+        } else if (act === 'fb-sync-now') {
+          fbPull(true);
+        } else if (act === 'ask-fb-push-all' && isAdmin()) {
+          showGenericModal(
+            'Đẩy dữ liệu máy này lên Cloud?',
+            '<p style="font-size:13.5px;color:var(--text-muted);">Thao tác này sẽ ghi đè dữ liệu hiện tại trên Firebase bằng toàn bộ dữ liệu đang hiển thị trên máy này (' + state.students.length + ' HS, ' + state.submissions.length + ' phiếu minh chứng, ' + state.vouchers.length + ' voucher).</p>' +
+            '<div class="row" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
+              '<button type="button" class="btn btn-primary btn-sm" data-action="confirm-fb-push-all">Xác nhận ghi đè Cloud</button>' +
+            '</div>',
+            false
+          );
+        } else if (act === 'confirm-fb-push-all' && isAdmin()) {
+          closeModal('genericModal');
+          fbReplaceAll(state, false);
         } else if (act === 'set-shop-tier') {
           shopTierFilter = el.getAttribute('data-tier') || 'all';
           renderApp();
@@ -2487,10 +3150,26 @@
           confirmRedeem();
         } else if (act === 'copy-text') {
           const text = el.getAttribute('data-text') || '';
+          const msg = text.length > 60 ? 'Đã sao chép nội dung vào khay nhớ tạm!' : ('Đã sao chép: ' + text);
+          const fallbackCopy = () => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = text;
+              ta.style.position = 'fixed';
+              ta.style.opacity = '0';
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              ta.remove();
+              showToast(msg);
+            } catch (err) {
+              showToast(text.length > 60 ? 'Hãy bôi đen và sao chép thủ công.' : ('Mã: ' + text), true);
+            }
+          };
           if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast('Đã sao chép: ' + text)).catch(() => showToast('Mã: ' + text));
+            navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(fallbackCopy);
           } else {
-            showToast('Mã: ' + text);
+            fallbackCopy();
           }
         } else if (act === 'set-sub-filter' && isAdmin()) {
           adminSubFilter = el.getAttribute('data-filter') || 'pending';
@@ -2499,22 +3178,33 @@
           const sub = state.submissions.find((x) => x.id === el.getAttribute('data-id'));
           if (!sub || sub.status !== 'pending') return;
           const st = state.students.find((x) => x.id === sub.studentId);
+          const nowMs = Date.now();
           sub.status = 'approved';
+          const fbPatch = {};
+          fbPatch['submissions/' + fbKey(sub.id) + '/status'] = 'approved';
           if (st) {
             st.pl = (Number(st.pl) || 0) + (Number(sub.points) || 0);
             if (sub.type === 'pet') st.pet = (Number(st.pet) || 0) + (Number(sub.qty) || 0);
             else if (sub.type === 'can') st.cans = (Number(st.cans) || 0) + (Number(sub.qty) || 0);
             else if (sub.type === 'paper') st.paperKg = (Number(st.paperKg) || 0) + (Number(sub.qty) || 0);
-            state.activities.unshift({
-              id: 'act_' + Date.now(),
+            const newAct = {
+              id: 'act_' + nowMs + '_' + Math.floor(Math.random() * 1000),
               studentId: st.id,
               text: 'Duyệt minh chứng: ' + sub.label,
               delta: '+' + sub.points + ' ĐX PL',
               wallet: 'pl',
-              at: nowLabel()
-            });
+              at: nowLabel(),
+              createdAtMs: nowMs
+            };
+            state.activities.unshift(newAct);
+            fbPatch['students/' + fbKey(st.id) + '/pl'] = st.pl;
+            fbPatch['students/' + fbKey(st.id) + '/pet'] = st.pet;
+            fbPatch['students/' + fbKey(st.id) + '/cans'] = st.cans;
+            fbPatch['students/' + fbKey(st.id) + '/paperKg'] = st.paperKg;
+            fbPatch['activities/' + fbKey(newAct.id)] = newAct;
           }
           saveState();
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã duyệt và cộng +' + sub.points + ' ĐX PL!');
         } else if (act === 'reject-sub' && isAdmin()) {
@@ -2522,6 +3212,9 @@
           if (!sub || sub.status !== 'pending') return;
           sub.status = 'rejected';
           saveState();
+          const fbPatch = {};
+          fbPatch['submissions/' + fbKey(sub.id) + '/status'] = 'rejected';
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã từ chối phiếu minh chứng.');
         } else if (act === 'set-student-filter' && isAdmin()) {
@@ -2544,6 +3237,9 @@
           if (!s) return;
           s.locked = !s.locked;
           saveState();
+          const fbPatch = {};
+          fbPatch['students/' + fbKey(s.id) + '/locked'] = s.locked;
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast((s.locked ? 'Đã khóa ' : 'Đã mở khóa ') + s.name);
         } else if (act === 'reset-pw' && isAdmin()) {
@@ -2551,6 +3247,9 @@
           if (!s) return;
           s.pw = '123456';
           saveState();
+          const fbPatch = {};
+          fbPatch['students/' + fbKey(s.id) + '/pw'] = '123456';
+          fbPatchRoot(fbPatch);
           showToast('Đã đặt lại mật khẩu của ' + s.name + ' về 123456.');
         } else if (act === 'ask-del-student' && isAdmin()) {
           const s = state.students.find((x) => x.id === el.getAttribute('data-id'));
@@ -2566,11 +3265,17 @@
           );
         } else if (act === 'confirm-del-student' && isAdmin()) {
           const id = el.getAttribute('data-id');
+          const fbPatch = {};
+          fbPatch['students/' + fbKey(id)] = null;
+          state.vouchers.filter((x) => x.studentId === id).forEach((x) => { fbPatch['vouchers/' + fbKey(x.code)] = null; });
+          state.submissions.filter((x) => x.studentId === id).forEach((x) => { fbPatch['submissions/' + fbKey(x.id)] = null; });
+          state.activities.filter((x) => x.studentId === id).forEach((x) => { fbPatch['activities/' + fbKey(x.id)] = null; });
           state.students = state.students.filter((x) => x.id !== id);
           state.vouchers = state.vouchers.filter((x) => x.studentId !== id);
           state.submissions = state.submissions.filter((x) => x.studentId !== id);
           state.activities = state.activities.filter((x) => x.studentId !== id);
           saveState();
+          fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
           showToast('Đã xóa học sinh ' + id + ' và dữ liệu liên quan.');
@@ -2580,6 +3285,10 @@
           v.status = 'used';
           v.usedAt = nowLabel();
           saveState();
+          const fbPatch = {};
+          fbPatch['vouchers/' + fbKey(v.code) + '/status'] = 'used';
+          fbPatch['vouchers/' + fbKey(v.code) + '/usedAt'] = v.usedAt;
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã xác nhận sử dụng voucher ' + v.code);
         } else if (act === 'open-add-reward' && isAdmin()) {
@@ -2589,6 +3298,9 @@
           if (!r) return;
           r.stock = (Number(r.stock) || 0) + 5;
           saveState();
+          const fbPatch = {};
+          fbPatch['rewards/' + fbKey(r.id) + '/stock'] = r.stock;
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã cộng +5 tồn kho cho ' + r.name);
         } else if (act === 'toggle-reward' && isAdmin()) {
@@ -2596,6 +3308,9 @@
           if (!r) return;
           r.active = !r.active;
           saveState();
+          const fbPatch = {};
+          fbPatch['rewards/' + fbKey(r.id) + '/active'] = r.active;
+          fbPatchRoot(fbPatch);
           renderApp();
         } else if (act === 'open-add-code' && isAdmin()) {
           openAddCodeModal();
@@ -2604,11 +3319,17 @@
           if (!c) return;
           c.active = !c.active;
           saveState();
+          const fbPatch = {};
+          fbPatch['codes/' + fbKey(c.code) + '/active'] = c.active;
+          fbPatchRoot(fbPatch);
           renderApp();
         } else if (act === 'del-code' && isAdmin()) {
           const code = el.getAttribute('data-code');
           state.codes = state.codes.filter((x) => x.code !== code);
           saveState();
+          const fbPatch = {};
+          fbPatch['codes/' + fbKey(code)] = null;
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã xóa mã ' + code);
         } else if (act === 'ask-reset-demo' && isAdmin()) {
@@ -2626,10 +3347,11 @@
           fresh.session = { role: 'admin', studentId: null };
           state = fresh;
           saveState();
+          fbReplaceAll(state, true);
           closeModal('genericModal');
           currentTab = 'overview';
           renderApp();
-          showToast('Đã khôi phục toàn bộ dữ liệu mẫu lớp 12C5!');
+          showToast('Đã khôi phục dữ liệu mẫu lớp 12C5 (đồng bộ cả Cloud)!');
         }
       });
 
@@ -2657,8 +3379,9 @@
           }
           const pts = Math.round(qty * rate.pts);
           const label = String(qty).replace('.', ',') + ' ' + rate.unit + ' ' + rate.label.toLowerCase();
-          state.submissions.unshift({
-            id: 'sub_' + Date.now(),
+          const nowMs = Date.now();
+          const newSub = {
+            id: 'sub_' + nowMs + '_' + Math.floor(Math.random() * 1000),
             studentId: st.id,
             studentName: st.name,
             cls: st.cls,
@@ -2670,10 +3393,15 @@
             status: 'pending',
             photo: pendingPhotoDataUrl,
             note: note,
-            at: nowLabel()
-          });
+            at: nowLabel(),
+            createdAtMs: nowMs
+          };
+          state.submissions.unshift(newSub);
           clearPendingPhoto();
           saveState();
+          const fbPatch = {};
+          fbPatch['submissions/' + fbKey(newSub.id)] = newSub;
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã gửi phiếu "' + label + '" chờ Admin duyệt!');
         } else if (form.id === 'checkinForm') {
@@ -2698,19 +3426,27 @@
             showToast('Bạn đã dùng hết lượt mã này rồi!', true);
             return;
           }
+          const nowMs = Date.now();
           if (!Array.isArray(c.usedBy)) c.usedBy = [];
           c.usedBy.push(st.id);
           if (c.wallet === 'pl') st.pl = (Number(st.pl) || 0) + (Number(c.value) || 0);
           else st.tq = (Number(st.tq) || 0) + (Number(c.value) || 0);
-          state.activities.unshift({
-            id: 'act_' + Date.now(),
+          const newAct = {
+            id: 'act_' + nowMs + '_' + Math.floor(Math.random() * 1000),
             studentId: st.id,
             text: 'Check-in mã ' + c.code + ' (' + c.label + ')',
             delta: '+' + c.value + ' ĐX ' + c.wallet.toUpperCase(),
             wallet: c.wallet,
-            at: nowLabel()
-          });
+            at: nowLabel(),
+            createdAtMs: nowMs
+          };
+          state.activities.unshift(newAct);
           saveState();
+          const fbPatch = {};
+          fbPatch['codes/' + fbKey(c.code) + '/usedBy'] = c.usedBy;
+          fbPatch['students/' + fbKey(st.id) + '/' + (c.wallet === 'pl' ? 'pl' : 'tq')] = c.wallet === 'pl' ? st.pl : st.tq;
+          fbPatch['activities/' + fbKey(newAct.id)] = newAct;
+          fbPatchRoot(fbPatch);
           renderApp();
           showToast('Nhận +' + c.value + ' ĐX ' + c.wallet.toUpperCase() + ' thành công!');
         } else if (form.id === 'changePwForm') {
@@ -2729,6 +3465,9 @@
           }
           st.pw = newPw;
           saveState();
+          const fbPatch = {};
+          fbPatch['students/' + fbKey(st.id) + '/pw'] = newPw;
+          fbPatchRoot(fbPatch);
           closeModal('genericModal');
           showToast('Đã đổi mật khẩu thành công!');
         } else if (form.id === 'addStudentForm' && isAdmin()) {
@@ -2740,7 +3479,8 @@
             showToast('Mã học sinh đã tồn tại!', true);
             return;
           }
-          state.students.push({
+          const nextOrder = state.students.reduce((m, x) => Math.max(m, Number(x.order) || fbNumericSuffix(x.id) || 0), state.students.length) + 1;
+          const newSt = {
             id: id,
             name: name,
             cls: '12C5',
@@ -2754,9 +3494,14 @@
             locked: false,
             pet: 0,
             cans: 0,
-            paperKg: 0
-          });
+            paperKg: 0,
+            order: nextOrder
+          };
+          state.students.push(newSt);
           saveState();
+          const fbPatch = {};
+          fbPatch['students/' + fbKey(newSt.id)] = newSt;
+          fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
           showToast('Đã thêm học sinh ' + name + ' (' + id + ').');
@@ -2765,12 +3510,15 @@
           const raw = String((document.getElementById('bulkCsvInput') || {}).value || '').trim();
           if (!raw) return;
           let added = 0;
+          let nextOrder = state.students.reduce((m, x) => Math.max(m, Number(x.order) || fbNumericSuffix(x.id) || 0), state.students.length);
+          const fbPatch = {};
           raw.split(/\r?\n/).forEach((line) => {
             const cols = line.split(',').map((x) => x.trim());
             if (cols.length < 2 || !cols[0] || !cols[1]) return;
             const id = cols[0].toUpperCase();
             if (state.students.some((s) => s.id.toUpperCase() === id)) return;
-            state.students.push({
+            nextOrder += 1;
+            const newSt = {
               id: id,
               name: cols[1],
               cls: cols[2] || '12C5',
@@ -2784,11 +3532,15 @@
               locked: false,
               pet: 0,
               cans: 0,
-              paperKg: 0
-            });
+              paperKg: 0,
+              order: nextOrder
+            };
+            state.students.push(newSt);
+            fbPatch['students/' + fbKey(newSt.id)] = newSt;
             added += 1;
           });
           saveState();
+          if (added > 0) fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
           showToast('Đã nhập thành công ' + added + ' học sinh mới.');
@@ -2801,16 +3553,23 @@
           const amt = Number((document.getElementById('adjAmount') || {}).value) || 0;
           const reason = String((document.getElementById('adjReason') || {}).value || '').trim();
           if (amt === 0) return;
+          const nowMs = Date.now();
           st[wallet] = Math.max(0, (Number(st[wallet]) || 0) + amt);
-          state.activities.unshift({
-            id: 'act_' + Date.now(),
+          const newAct = {
+            id: 'act_' + nowMs + '_' + Math.floor(Math.random() * 1000),
             studentId: st.id,
             text: 'Admin điều chỉnh: ' + reason,
             delta: (amt > 0 ? '+' : '') + amt + ' ĐX ' + wallet.toUpperCase(),
             wallet: wallet,
-            at: nowLabel()
-          });
+            at: nowLabel(),
+            createdAtMs: nowMs
+          };
+          state.activities.unshift(newAct);
           saveState();
+          const fbPatch = {};
+          fbPatch['students/' + fbKey(st.id) + '/' + wallet] = st[wallet];
+          fbPatch['activities/' + fbKey(newAct.id)] = newAct;
+          fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
           showToast('Đã cập nhật điểm cho ' + st.name);
@@ -2818,8 +3577,9 @@
           e.preventDefault();
           const name = String((document.getElementById('rwName') || {}).value || '').trim();
           if (!name) return;
-          state.rewards.push({
-            id: 'rw_' + Date.now(),
+          const nextOrder = state.rewards.reduce((m, x) => Math.max(m, Number(x.order) || fbNumericSuffix(x.id) || 0), state.rewards.length) + 1;
+          const newRw = {
+            id: 'rw_' + Date.now() + '_' + Math.floor(Math.random() * 100),
             name: name,
             icon: String((document.getElementById('rwIcon') || {}).value || '🎁').trim() || '🎁',
             tier: (document.getElementById('rwTier') || {}).value || 'privilege',
@@ -2828,9 +3588,14 @@
             stock: Math.max(1, Number((document.getElementById('rwStock') || {}).value) || 10),
             partner: String((document.getElementById('rwPartner') || {}).value || '').trim(),
             desc: String((document.getElementById('rwDesc') || {}).value || '').trim(),
-            active: true
-          });
+            active: true,
+            order: nextOrder
+          };
+          state.rewards.push(newRw);
           saveState();
+          const fbPatch = {};
+          fbPatch['rewards/' + fbKey(newRw.id)] = newRw;
+          fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
           showToast('Đã thêm phần quà "' + name + '".');
@@ -2843,7 +3608,8 @@
             showToast('Mã trống hoặc đã tồn tại!', true);
             return;
           }
-          state.codes.unshift({
+          const minOrder = state.codes.reduce((m, x) => Math.min(m, Number.isFinite(Number(x.order)) ? Number(x.order) : 1), 1) - 1;
+          const newCd = {
             code: code,
             type: type,
             wallet: sub === 'pl' ? 'pl' : 'tq',
@@ -2853,9 +3619,14 @@
             maxPerUser: Math.max(1, Number((document.getElementById('cdMaxUser') || {}).value) || 1),
             maxGlobal: Math.max(1, Number((document.getElementById('cdMaxGlobal') || {}).value) || 100),
             usedBy: [],
-            active: true
-          });
+            active: true,
+            order: minOrder
+          };
+          state.codes.unshift(newCd);
           saveState();
+          const fbPatch = {};
+          fbPatch['codes/' + fbKey(newCd.code)] = newCd;
+          fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
           showToast('Đã tạo mã "' + code + '".');
@@ -2868,6 +3639,7 @@
           }
           state.adminPin = np;
           saveState();
+          fbPatchRoot({ adminPin: np });
           showToast('Đã cập nhật mã PIN quản trị!');
           form.reset();
         }
@@ -2907,6 +3679,7 @@
           const key = el.getAttribute('data-key');
           state.slide9[key] = Math.max(0, Number(el.value) || 0);
           saveState();
+          fbScheduleSlide9Sync(key, state.slide9[key]);
           const calc = computeSlide9(state.slide9);
           const box = document.getElementById('slide9Metrics');
           if (box) {
@@ -3025,9 +3798,35 @@
         }
       });
 
+      // Keep live updates smooth without interrupting active typing
+      document.addEventListener('focusout', function () {
+        setTimeout(function () {
+          if (fbPendingRerender && canSafelyRerender()) {
+            fbPendingRerender = false;
+            renderApp();
+          }
+        }, 120);
+      });
+
+      window.addEventListener('online', function () {
+        fbPull(false);
+      });
+
+      window.addEventListener('offline', function () {
+        fbCloseStream();
+        fbSetStatus('offline', 'Trình duyệt ngoại tuyến');
+      });
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && navigator.onLine) {
+          fbPull(false);
+        }
+      });
+
       // Boot
       initTheme();
       renderApp();
+      fbPull(false);
     })();
   </script>
 </body>
