@@ -716,7 +716,10 @@
       const THEME_KEY = 'greenclass_v8_theme';
       const RATE_VND = 50; // 1 Điểm Xanh (ĐX) = 50 VNĐ bảo chứng từ phế liệu thực
       const ADMIN_PIN_DEFAULT = '1234';
-      const MAX_PHOTO_BYTES = 1800000;
+      const MAX_PHOTO_BYTES = 100 * 1024 * 1024; // dưới 100 MB (104.857.600 bytes)
+      const PHOTO_COMPRESS_THRESHOLD = 250 * 1024; // ảnh > 250 KB sẽ tự tối ưu khi lưu trình duyệt
+      const PHOTO_COMPRESS_MAX_DIM = 1280;
+      const PHOTO_COMPRESS_QUALITY = 0.72;
 
       const POINT_RATES = {
         pet: { label: 'Chai nhựa PET', unit: 'chai', pts: 2, kgPerUnit: 0.025 },
@@ -841,6 +844,9 @@
       let adminSubFilter = 'pending';
       let voucherSearch = '';
       let pendingPhotoDataUrl = '';
+      let pendingPhotoInfo = '';
+      let isProcessingPhoto = false;
+      let photoLoadToken = 0;
       let redeemDraft = { rewardId: null, promoCode: '' };
 
       /* ============================================================
@@ -879,6 +885,71 @@
         const pad = (x) => String(x).padStart(2, '0');
         return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' ' +
           pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+      }
+
+      function formatFileSize(bytes) {
+        const b = Number(bytes) || 0;
+        if (b >= 1024 * 1024) return (b / (1024 * 1024)).toFixed(1).replace('.', ',') + ' MB';
+        if (b >= 1024) return Math.round(b / 1024) + ' KB';
+        return b + ' B';
+      }
+
+      function approxDataUrlBytes(dataUrl) {
+        if (!dataUrl) return 0;
+        const idx = dataUrl.indexOf(',');
+        const payload = idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+        return Math.round((payload.length * 3) / 4);
+      }
+
+      function renderProofPreviewMarkup() {
+        if (!pendingPhotoDataUrl) return '';
+        return (
+          '<div class="stack-sm" style="gap:6px; margin-top:4px;">' +
+            '<img src="' + pendingPhotoDataUrl + '" class="photo-preview" alt="Xem trước ảnh minh chứng" />' +
+            '<div class="row-between" style="font-size:11.5px; color:var(--text-muted);">' +
+              '<span>' + esc(pendingPhotoInfo || 'Ảnh đã sẵn sàng gửi duyệt') + '</span>' +
+              '<button type="button" class="btn btn-outline btn-xs" data-action="clear-proof-photo">Bỏ ảnh</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function updateProofPreviewDom(statusText) {
+        const wrap = document.getElementById('proofPhotoPreviewWrap');
+        if (!wrap) return;
+        if (statusText) {
+          wrap.innerHTML = '<div style="font-size:12px; color:var(--text-muted); padding:6px 0;">' + esc(statusText) + '</div>';
+          return;
+        }
+        wrap.innerHTML = renderProofPreviewMarkup();
+      }
+
+      function clearPendingPhoto() {
+        photoLoadToken += 1;
+        isProcessingPhoto = false;
+        pendingPhotoDataUrl = '';
+        pendingPhotoInfo = '';
+        const inp = document.getElementById('proofPhoto');
+        if (inp) inp.value = '';
+        updateProofPreviewDom('');
+      }
+
+      function encodeImageToJpeg(img, maxDim, quality) {
+        let w = img.naturalWidth || img.width || 0;
+        let h = img.naturalHeight || img.height || 0;
+        if (w <= 0 || h <= 0) throw new Error('Invalid image dimensions');
+        const scale = Math.min(1, maxDim / Math.max(w, h));
+        w = Math.max(1, Math.round(w * scale));
+        h = Math.max(1, Math.round(h * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('Canvas unavailable');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        return canvas.toDataURL('image/jpeg', quality);
       }
 
       function loadState() {
@@ -1401,9 +1472,10 @@
                   '<div id="proofEstimate" style="font-size:12.5px; font-weight:700; color:var(--green-700);">Dự kiến: +20 ĐX PL (≈ 1.000 đ)</div>' +
                 '</div>' +
                 '<div class="field">' +
-                  '<label class="label" for="proofPhoto">Ảnh minh chứng (tùy chọn)</label>' +
+                  '<label class="label" for="proofPhoto">Ảnh minh chứng (tùy chọn, dưới 100 MB)</label>' +
                   '<input id="proofPhoto" class="input" type="file" accept="image/*" />' +
-                  (pendingPhotoDataUrl ? '<img src="' + pendingPhotoDataUrl + '" class="photo-preview" alt="Xem trước ảnh minh chứng" />' : '') +
+                  '<div style="font-size:11.5px; color:var(--text-subtle);">Cho phép tệp ảnh dưới 100 MB. Ảnh lớn sẽ tự động tối ưu kích thước khi lưu trên trình duyệt.</div>' +
+                  '<div id="proofPhotoPreviewWrap">' + renderProofPreviewMarkup() + '</div>' +
                 '</div>' +
                 '<div class="field">' +
                   '<label class="label" for="proofNote">Ghi chú địa điểm / giờ nộp</label>' +
@@ -2380,7 +2452,7 @@
         } else if (act === 'logout') {
           state.session = { role: null, studentId: null };
           currentTab = 'overview';
-          pendingPhotoDataUrl = '';
+          clearPendingPhoto();
           saveState();
           renderApp();
           showToast('Đã đăng xuất.');
@@ -2394,6 +2466,9 @@
         } else if (act === 'set-shop-tier') {
           shopTierFilter = el.getAttribute('data-tier') || 'all';
           renderApp();
+        } else if (act === 'clear-proof-photo') {
+          clearPendingPhoto();
+          showToast('Đã bỏ ảnh minh chứng.');
         } else if (act === 'fill-checkin') {
           const inp = document.getElementById('checkinInput');
           if (inp) inp.value = el.getAttribute('data-code') || '';
@@ -2568,6 +2643,10 @@
           e.preventDefault();
           const st = getCurrentStudent();
           if (!st) return;
+          if (isProcessingPhoto) {
+            showToast('Ảnh đang được xử lý, vui lòng đợi vài giây rồi gửi.', true);
+            return;
+          }
           const type = (document.getElementById('proofType') || {}).value || 'pet';
           const qty = Number((document.getElementById('proofQty') || {}).value) || 0;
           const note = String((document.getElementById('proofNote') || {}).value || '').trim();
@@ -2593,7 +2672,7 @@
             note: note,
             at: nowLabel()
           });
-          pendingPhotoDataUrl = '';
+          clearPendingPhoto();
           saveState();
           renderApp();
           showToast('Đã gửi phiếu "' + label + '" chờ Admin duyệt!');
@@ -2853,20 +2932,95 @@
           }
         } else if (el.id === 'proofPhoto' && el.files && el.files[0]) {
           const file = el.files[0];
-          if (file.size > MAX_PHOTO_BYTES) {
-            showToast('Ảnh hơi lớn (>1,8MB), vui lòng chọn ảnh nhẹ hơn.', true);
+          if (file.type && !file.type.startsWith('image/')) {
+            showToast('Vui lòng chọn tệp hình ảnh hợp lệ.', true);
             el.value = '';
             return;
           }
-          try {
-            const reader = new FileReader();
-            reader.onload = function (ev) {
-              pendingPhotoDataUrl = String((ev.target && ev.target.result) || '');
-              renderApp();
-            };
-            reader.readAsDataURL(file);
-          } catch (err) {
-            showToast('Không đọc được tệp ảnh.', true);
+          if (file.size >= MAX_PHOTO_BYTES) {
+            showToast('Ảnh vượt quá giới hạn cho phép (phải dưới 100 MB). Vui lòng chọn ảnh nhẹ hơn.', true);
+            el.value = '';
+            return;
+          }
+          const myToken = ++photoLoadToken;
+          isProcessingPhoto = true;
+          pendingPhotoDataUrl = '';
+          pendingPhotoInfo = '';
+          if (file.size <= PHOTO_COMPRESS_THRESHOLD) {
+            try {
+              const reader = new FileReader();
+              reader.onload = function (ev) {
+                if (myToken !== photoLoadToken) return;
+                isProcessingPhoto = false;
+                pendingPhotoDataUrl = String((ev.target && ev.target.result) || '');
+                pendingPhotoInfo = 'Đã chọn ảnh (' + formatFileSize(file.size) + ')';
+                updateProofPreviewDom('');
+              };
+              reader.onerror = function () {
+                if (myToken !== photoLoadToken) return;
+                isProcessingPhoto = false;
+                el.value = '';
+                updateProofPreviewDom('');
+                showToast('Không đọc được tệp ảnh.', true);
+              };
+              reader.readAsDataURL(file);
+            } catch (err) {
+              if (myToken !== photoLoadToken) return;
+              isProcessingPhoto = false;
+              el.value = '';
+              updateProofPreviewDom('');
+              showToast('Không đọc được tệp ảnh.', true);
+            }
+          } else {
+            updateProofPreviewDom('Đang xử lý và tối ưu ảnh (' + formatFileSize(file.size) + ')...');
+            let objectUrl = '';
+            try {
+              objectUrl = URL.createObjectURL(file);
+              const img = new Image();
+              img.onload = function () {
+                if (objectUrl) {
+                  try { URL.revokeObjectURL(objectUrl); } catch (e) { /* ignore */ }
+                }
+                if (myToken !== photoLoadToken) return;
+                try {
+                  let dataUrl = encodeImageToJpeg(img, PHOTO_COMPRESS_MAX_DIM, PHOTO_COMPRESS_QUALITY);
+                  if (dataUrl.length > 450000) {
+                    dataUrl = encodeImageToJpeg(img, 960, 0.62);
+                  }
+                  const outBytes = approxDataUrlBytes(dataUrl);
+                  isProcessingPhoto = false;
+                  pendingPhotoDataUrl = dataUrl;
+                  pendingPhotoInfo = 'Ảnh gốc ' + formatFileSize(file.size) + ' → đã tối ưu còn ~' + formatFileSize(outBytes);
+                  updateProofPreviewDom('');
+                  showToast('Đã nhận và tối ưu ảnh minh chứng.');
+                } catch (err) {
+                  isProcessingPhoto = false;
+                  el.value = '';
+                  updateProofPreviewDom('');
+                  showToast('Không thể nén tệp ảnh trên trình duyệt này.', true);
+                }
+              };
+              img.onerror = function () {
+                if (objectUrl) {
+                  try { URL.revokeObjectURL(objectUrl); } catch (e) { /* ignore */ }
+                }
+                if (myToken !== photoLoadToken) return;
+                isProcessingPhoto = false;
+                el.value = '';
+                updateProofPreviewDom('');
+                showToast('Trình duyệt không giải mã được ảnh này (hãy thử JPG, PNG hoặc WebP).', true);
+              };
+              img.src = objectUrl;
+            } catch (err) {
+              if (objectUrl) {
+                try { URL.revokeObjectURL(objectUrl); } catch (e) { /* ignore */ }
+              }
+              if (myToken !== photoLoadToken) return;
+              isProcessingPhoto = false;
+              el.value = '';
+              updateProofPreviewDom('');
+              showToast('Không đọc được tệp ảnh.', true);
+            }
           }
         }
       });
