@@ -1019,6 +1019,8 @@
             studentsCount: 47,
             petPerStudentWeek: 4,
             petPriceVnd: 100,
+            cansPerStudentWeek: 1,
+            canPriceVnd: 150,
             paperKgPerStudentMonth: 0.6,
             paperPriceVnd: 2000,
             redeemRatePct: 65,
@@ -1085,11 +1087,11 @@
             { id: 'r7', name: 'Nhà sách Tri Thức giảm 10%', tier: 'voucher', icon: '📚', cost: 70, cogs: 0, stock: 30, partner: 'NS Tri Thức', desc: 'Giảm 10% văn phòng phẩm và sách tham khảo.', active: true },
             { id: 'r8', name: 'Tặng 1 phần topping ăn vặt', tier: 'voucher', icon: '🍡', cost: 90, cogs: 0, stock: 25, partner: 'Đối tác cổng trường', desc: 'Đổi 1 phần topping kèm khi mua đồ uống.', active: true },
             { id: 'r9', name: 'Gửi xe miễn phí 3 ngày', tier: 'voucher', icon: '🚲', cost: 110, cogs: 0, stock: 20, partner: 'Nhà xe trường', desc: 'Dành cho học sinh đi xe đạp hoặc xe đạp điện.', active: true },
-            { id: 'r10', name: 'Bút vỏ tre Eco', tier: 'physical', icon: '🖊️', cost: 140, cogs: 5000, stock: 30, partner: 'Quỹ Phế Liệu', desc: 'Bút bi thân tre khắc logo GreenClass.', active: true },
-            { id: 'r11', name: 'Sổ tay giấy tái chế A5', tier: 'physical', icon: '📓', cost: 220, cogs: 8000, stock: 20, partner: 'Quỹ Phế Liệu', desc: '100 trang giấy Kraft thân thiện môi trường.', active: true },
-            { id: 'r12', name: 'Túi vải canvas Sống Xanh', tier: 'physical', icon: '🛍️', cost: 260, cogs: 10000, stock: 15, partner: 'Quỹ Phế Liệu', desc: 'Túi dày bền dùng thay túi ni-lông khi đi chợ/học thêm.', active: true },
-            { id: 'r13', name: 'Bộ ống hút inox', tier: 'physical', icon: '🥤', cost: 300, cogs: 11000, stock: 18, partner: 'Quỹ Phế Liệu', desc: 'Gồm 2 ống hút, 1 cọ rửa và túi vải rút.', active: true },
-            { id: 'r14', name: 'Bình giữ nhiệt Eco 500ml', tier: 'physical', icon: '🧴', cost: 480, cogs: 20000, stock: 8, partner: 'Quỹ Phế Liệu', desc: 'Giữ nóng/lạnh 8h, hạn chế tối đa ly nhựa dùng 1 lần.', active: true }
+            { id: 'r10', name: 'Bút vỏ tre Eco', tier: 'physical', icon: '🖊️', cost: 200, cogs: 5000, stock: 30, partner: 'Quỹ Phế Liệu', desc: 'Bút bi thân tre khắc logo GreenClass.', active: true },
+            { id: 'r11', name: 'Sổ tay giấy tái chế A5', tier: 'physical', icon: '📓', cost: 320, cogs: 8000, stock: 20, partner: 'Quỹ Phế Liệu', desc: '100 trang giấy Kraft thân thiện môi trường.', active: true },
+            { id: 'r12', name: 'Túi vải canvas Sống Xanh', tier: 'physical', icon: '🛍️', cost: 400, cogs: 10000, stock: 15, partner: 'Quỹ Phế Liệu', desc: 'Túi dày bền dùng thay túi ni-lông khi đi chợ/học thêm.', active: true },
+            { id: 'r13', name: 'Bộ ống hút inox', tier: 'physical', icon: '🥤', cost: 440, cogs: 11000, stock: 18, partner: 'Quỹ Phế Liệu', desc: 'Gồm 2 ống hút, 1 cọ rửa và túi vải rút.', active: true },
+            { id: 'r14', name: 'Bình giữ nhiệt Eco 500ml', tier: 'physical', icon: '🧴', cost: 800, cogs: 20000, stock: 8, partner: 'Quỹ Phế Liệu', desc: 'Giữ nóng/lạnh 8h, hạn chế tối đa ly nhựa dùng 1 lần.', active: true }
           ],
           codes: [
             { code: 'TRAM-XE', type: 'checkin', wallet: 'tq', value: 15, label: 'Check-in Xe đạp xanh', maxPerUser: 1, maxGlobal: 200, usedBy: ['HS12C504'], active: true },
@@ -1098,8 +1100,8 @@
             { code: 'GIAM10DX', type: 'discount', wallet: 'tq', value: 10, discountType: 'fixed', label: 'Mã ưu đãi giảm 10 ĐX khi đổi quà', maxPerUser: 1, maxGlobal: 100, usedBy: [], active: true }
           ],
           vouchers: [
-            { code: 'GC-12C5-4829', studentId: 'HS12C542', studentName: 'Nguyễn Tấn Duy Thiên', cls: '12C5', rewardId: 'r6', rewardName: 'Trà sữa Mây giảm 10%', tier: 'voucher', pointsPaid: 60, cogs: 0, status: 'unused', createdAt: '08:15 19/12/2026', usedAt: '' },
-            { code: 'GC-12C5-3104', studentId: 'HS12C501', studentName: 'Vũ Tùng Bách', cls: '12C5', rewardId: 'r10', rewardName: 'Bút vỏ tre Eco', tier: 'physical', pointsPaid: 140, cogs: 5000, status: 'used', createdAt: '09:30 18/12/2026', usedAt: '11:20 18/12/2026' }
+            { code: 'GC-12C5-4829', studentId: 'HS12C542', studentName: 'Nguyễn Tấn Duy Thiên', cls: '12C5', rewardId: 'r6', rewardName: 'Trà sữa Mây giảm 10%', tier: 'voucher', pointsPaid: 60, plPaid: 0, tqPaid: 60, cogs: 0, status: 'unused', createdAt: '08:15 19/12/2026', usedAt: '' },
+            { code: 'GC-12C5-3104', studentId: 'HS12C501', studentName: 'Vũ Tùng Bách', cls: '12C5', rewardId: 'r10', rewardName: 'Bút vỏ tre Eco', tier: 'physical', pointsPaid: 200, plPaid: 100, tqPaid: 100, cogs: 5000, status: 'used', createdAt: '09:30 18/12/2026', usedAt: '11:20 18/12/2026' }
           ],
           submissions: [
             { id: 'sub1', studentId: 'HS12C503', studentName: 'Trần Thanh Bình', cls: '12C5', type: 'pet', qty: 12, label: '12 chai nhựa PET', points: 24, wallet: 'pl', status: 'pending', photo: '', note: 'Gom tại khu căn-tin giờ ra chơi.', at: '09:10 19/12/2026' },
@@ -1903,13 +1905,13 @@
       }
 
       function generateVoucherCode(cls) {
-        const prefix = String(cls || getConfig().className || 'GC').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        const rand = Math.floor(1000 + Math.random() * 9000);
-        const code = 'GC-' + prefix + '-' + rand;
-        if (state.vouchers.some((v) => v.code === code)) {
-          return 'GC-' + prefix + '-' + Math.floor(1000 + Math.random() * 9000);
+        const prefix = String(cls || 'HS').toUpperCase().replace(/[^A-Z0-9]/g, '') || 'HS';
+        for (let i = 0; i < 60; i++) {
+          const rand = Math.floor(1000 + Math.random() * 9000);
+          const code = 'GC-' + prefix + '-' + rand;
+          if (!state.vouchers.some((v) => v.code === code)) return code;
         }
-        return code;
+        return 'GC-' + prefix + '-' + String(Date.now()).slice(-6);
       }
 
       function tierBadge(tier) {
@@ -1946,17 +1948,41 @@
           totalPaper += Number(s.paperKg) || 0;
           if (s.locked) lockedCount += 1;
         });
+        totalPaper = Math.round(totalPaper * 100) / 100;
         const totalDX = totalPL + totalTQ;
-        const fundVnd = totalPL * RATE_VND;
-        const cogsUsed = state.vouchers.reduce((sum, v) => sum + (Number(v.cogs) || 0), 0);
-        const wasteKg = totalPet * POINT_RATES.pet.kgPerUnit + totalCans * POINT_RATES.can.kgPerUnit + totalPaper;
-        const co2Kg = wasteKg * 1.45;
-        const spendPct = fundVnd > 0 ? Math.min(100, (cogsUsed / fundVnd) * 100) : 0;
+
+        // Avoid double-counting: total fund generated includes both remaining PL in wallets
+        // AND PL already spent on redeemed vouchers; then subtract physical gift COGS once.
+        let plSpentOnVouchers = 0;
+        let cogsDelivered = 0;
+        let cogsReserved = 0;
+        state.vouchers.forEach((v) => {
+          const plUsed = (v && v.plPaid !== undefined && v.plPaid !== null && Number.isFinite(Number(v.plPaid)))
+            ? Math.max(0, Number(v.plPaid))
+            : (v && v.tier === 'physical' ? Math.ceil((Number(v.pointsPaid) || 0) * 0.5) : 0);
+          plSpentOnVouchers += plUsed;
+          const c = Math.max(0, Number(v && v.cogs) || 0);
+          if (v && v.status === 'used') cogsDelivered += c;
+          else cogsReserved += c;
+        });
+
+        const totalEarnedPL = totalPL + plSpentOnVouchers;
+        const fundVnd = totalEarnedPL * RATE_VND;
+        const outstandingPlVnd = totalPL * RATE_VND;
+        const cogsUsed = cogsDelivered + cogsReserved;
+        const netFundVnd = fundVnd - cogsUsed;
+        const spendPct = fundVnd > 0 ? (cogsUsed / fundVnd) * 100 : (cogsUsed > 0 ? 100 : 0);
+
+        const wasteKg = Math.round((totalPet * POINT_RATES.pet.kgPerUnit + totalCans * POINT_RATES.can.kgPerUnit + totalPaper) * 100) / 100;
+        const co2Kg = Math.round(wasteKg * 1.45 * 10) / 10;
+
         return {
           count: state.students.length,
           activeCount: state.students.length - lockedCount,
           lockedCount,
           totalPL,
+          plSpentOnVouchers,
+          totalEarnedPL,
           totalTQ,
           totalDX,
           totalPet,
@@ -1965,8 +1991,11 @@
           wasteKg,
           co2Kg,
           fundVnd,
+          outstandingPlVnd,
+          cogsDelivered,
+          cogsReserved,
           cogsUsed,
-          netFundVnd: fundVnd - cogsUsed,
+          netFundVnd,
           spendPct,
           pendingSubs: state.submissions.filter((x) => x.status === 'pending').length
         };
@@ -2010,6 +2039,7 @@
 
       function calcRedeemCost(reward, student, promoRaw) {
         const cleanPromo = String(promoRaw || '').trim().toUpperCase();
+        const baseCost = Math.max(0, Number(reward.cost) || 0);
         let discount = 0;
         let promoObj = null;
         let promoError = '';
@@ -2029,18 +2059,19 @@
           } else {
             promoObj = found;
             if (found.discountType === 'percent') {
-              discount = Math.floor((reward.cost * (Number(found.value) || 0)) / 100);
+              const pct = Math.min(100, Math.max(0, Number(found.value) || 0));
+              discount = Math.min(baseCost, Math.floor((baseCost * pct) / 100));
             } else {
-              discount = Math.min(reward.cost, Number(found.value) || 0);
+              discount = Math.min(baseCost, Math.max(0, Number(found.value) || 0));
             }
           }
         }
 
-        const finalCost = Math.max(0, reward.cost - discount);
-        const totalBal = (Number(student.pl) || 0) + (Number(student.tq) || 0);
+        const finalCost = Math.max(0, baseCost - discount);
+        const plBal = Math.max(0, Number(student.pl) || 0);
+        const tqBal = Math.max(0, Number(student.tq) || 0);
+        const totalBal = plBal + tqBal;
         const minPL = reward.tier === 'physical' ? Math.ceil(finalCost * 0.5) : 0;
-        const plBal = Number(student.pl) || 0;
-        const tqBal = Number(student.tq) || 0;
 
         let plPay = 0;
         let tqPay = 0;
@@ -2048,16 +2079,19 @@
           plPay = Math.min(plBal, minPL);
           const rem = Math.max(0, finalCost - plPay);
           tqPay = Math.min(tqBal, rem);
-          const remAfterTq = rem - tqPay;
-          if (remAfterTq > 0) plPay += remAfterTq;
+          const remAfterTq = Math.max(0, rem - tqPay);
+          if (remAfterTq > 0) {
+            plPay += Math.min(Math.max(0, plBal - plPay), remAfterTq);
+          }
         } else {
+          // Ưu tiên trừ Ví TQ trước để giữ lại Ví PL cho quà vật lý
           tqPay = Math.min(tqBal, finalCost);
-          plPay = Math.max(0, finalCost - tqPay);
+          plPay = Math.min(plBal, Math.max(0, finalCost - tqPay));
         }
 
         const enoughTotal = totalBal >= finalCost;
         const enoughPL = plBal >= minPL;
-        const canRedeem = reward.active && reward.stock > 0 && enoughTotal && enoughPL && !promoError;
+        const canRedeem = !student.locked && reward.active && (Number(reward.stock) || 0) > 0 && enoughTotal && enoughPL && !promoError;
 
         return {
           finalCost,
@@ -2079,6 +2113,8 @@
         const studentsCount = Math.max(0, Number(s9.studentsCount) || 0);
         const petPerWeek = Math.max(0, Number(s9.petPerStudentWeek) || 0);
         const petPrice = Math.max(0, Number(s9.petPriceVnd) || 0);
+        const cansPerWeek = Math.max(0, Number(s9.cansPerStudentWeek != null ? s9.cansPerStudentWeek : 1) || 0);
+        const canPrice = Math.max(0, Number(s9.canPriceVnd != null ? s9.canPriceVnd : 150) || 0);
         const paperPerMonth = Math.max(0, Number(s9.paperKgPerStudentMonth) || 0);
         const paperPrice = Math.max(0, Number(s9.paperPriceVnd) || 0);
         const redeemRatePct = Math.min(100, Math.max(0, Number(s9.redeemRatePct != null ? s9.redeemRatePct : 65) || 0));
@@ -2088,20 +2124,26 @@
 
         const monthlyPet = Math.round(studentsCount * petPerWeek * 4);
         const petRev = monthlyPet * petPrice;
-        const monthlyPaperKg = studentsCount * paperPerMonth;
-        const paperRev = monthlyPaperKg * paperPrice;
-        const totalRev = petRev + paperRev + sponsorVnd;
+        const monthlyCans = Math.round(studentsCount * cansPerWeek * 4);
+        const canRev = monthlyCans * canPrice;
+        const monthlyPaperKg = Math.round(studentsCount * paperPerMonth * 10) / 10;
+        const paperRev = Math.round(monthlyPaperKg * paperPrice);
+        const totalRev = petRev + canRev + paperRev + sponsorVnd;
 
-        const totalEstRedemptions = Math.round((studentsCount * redeemRatePct) / 100);
-        const physRedemptions = Math.round((totalEstRedemptions * physicalRatioPct) / 100);
+        // Single-step exact calculation (no double rounding)
+        const totalEstRedemptionsExact = studentsCount * (redeemRatePct / 100);
+        const totalEstRedemptions = Math.round(totalEstRedemptionsExact);
+        const physRedemptions = Math.round(totalEstRedemptionsExact * (physicalRatioPct / 100));
         const totalCogs = physRedemptions * avgCogsVnd;
         const surplus = totalRev - totalCogs;
-        const marginPct = totalRev > 0 ? Math.round((surplus / totalRev) * 100) : 0;
+        const marginPct = totalRev > 0 ? Math.round((surplus / totalRev) * 100) : (totalCogs > 0 ? -100 : 0);
 
         return {
           monthlyPet,
+          monthlyCans,
           monthlyPaperKg,
           petRev,
+          canRev,
           paperRev,
           sponsorVnd,
           totalRev,
@@ -2683,14 +2725,15 @@
         const t = calcTotals();
         const classes = getAvailableClasses();
         const ranked = getSortedRanking();
-        const spendPctLabel = t.fundVnd > 0 ? t.spendPct.toFixed(1).replace('.', ',') + '% quỹ đã chi' : 'Chưa phát sinh quỹ';
+        const spendPctLabel = t.fundVnd > 0 ? t.spendPct.toFixed(1).replace('.', ',') + '% quỹ đã cam kết' : (t.cogsUsed > 0 ? 'Vượt quỹ' : 'Chưa phát sinh quỹ');
+        const netColor = t.netFundVnd >= 0 ? 'var(--green-700)' : 'var(--rose-700)';
 
         return (
           '<div class="stack">' +
             '<div class="grid-4">' +
               '<div class="card"><div class="kpi-label">Tài khoản học sinh</div><div class="kpi-value">' + t.count + ' HS</div><div class="kpi-foot">' + classes.length + ' lớp · ' + t.activeCount + ' hoạt động · ' + t.lockedCount + ' khóa</div></div>' +
-              '<div class="card"><div class="kpi-label">Quỹ bảo chứng (PL)</div><div class="kpi-value" style="color:var(--green-700);">' + fmtVnd(t.fundVnd) + '</div><div class="kpi-foot">' + fmtNum(t.totalPL) + ' ĐX PL × 50đ</div></div>' +
-              '<div class="card"><div class="kpi-label">Giá vốn quà đã chi</div><div class="kpi-value">' + fmtVnd(t.cogsUsed) + '</div><div class="kpi-foot">Dư quỹ: <strong>' + fmtVnd(t.netFundVnd) + '</strong> (' + spendPctLabel + ')</div></div>' +
+              '<div class="card"><div class="kpi-label">Tổng quỹ phế liệu (PL)</div><div class="kpi-value" style="color:var(--green-700);">' + fmtVnd(t.fundVnd) + '</div><div class="kpi-foot">Còn trong ví: ' + fmtNum(t.totalPL) + ' PL · Đã đổi: ' + fmtNum(t.plSpentOnVouchers) + ' PL</div></div>' +
+              '<div class="card"><div class="kpi-label">Giá vốn quà &amp; Dư quỹ</div><div class="kpi-value">' + fmtVnd(t.cogsUsed) + '</div><div class="kpi-foot">Dư quỹ: <strong style="color:' + netColor + ';">' + (t.netFundVnd >= 0 ? '+' : '') + fmtVnd(t.netFundVnd) + '</strong> (' + spendPctLabel + ')' + (t.cogsReserved > 0 ? ' · Chờ giao: ' + fmtVnd(t.cogsReserved) : '') + '</div></div>' +
               '<div class="card"><div class="kpi-label">Chờ duyệt minh chứng</div><div class="kpi-value" style="color:var(--amber-700);">' + t.pendingSubs + '</div><div class="kpi-foot">Tổng ĐX lưu hành: ' + fmtNum(t.totalDX) + '</div></div>' +
             '</div>' +
 
@@ -2956,10 +2999,10 @@
 
       function renderFinanceMetricsHtml(calc) {
         return (
-          '<div class="card-soft"><div class="kpi-label">Doanh thu dự kiến / tháng</div><div style="font-size:19px;font-weight:800;color:var(--green-700);">' + fmtVnd(calc.totalRev) + '</div><div class="kpi-foot">' + fmtNum(calc.monthlyPet) + ' chai PET (' + fmtVnd(calc.petRev) + ') + ' + calc.monthlyPaperKg.toFixed(1).replace('.', ',') + ' kg giấy (' + fmtVnd(calc.paperRev) + ') + tài trợ</div></div>' +
-          '<div class="card-soft"><div class="kpi-label">Chi phí giá vốn quà vật lý / tháng</div><div style="font-size:19px;font-weight:800;">' + fmtVnd(calc.totalCogs) + '</div><div class="kpi-foot">' + calc.totalEstRedemptions + ' lượt đổi × ' + Math.round(Number(state.slide9.physicalRatioPct) || 0) + '% vật lý ≈ ' + calc.physRedemptions + ' món × ' + fmtVnd(calc.avgCogsVnd) + '</div></div>' +
-          '<div class="card-soft"><div class="kpi-label">Thặng dư quỹ / tháng</div><div style="font-size:19px;font-weight:800;color:' + (calc.surplus >= 0 ? 'var(--green-700)' : 'var(--rose-700)') + ';">' + (calc.surplus >= 0 ? '+' : '') + fmtVnd(calc.surplus) + '</div><div class="kpi-foot">Biên an toàn: ' + calc.marginPct + '% doanh thu</div></div>' +
-          '<div class="card-soft"><div class="kpi-label">Cơ chế bảo vệ quỹ</div><div style="font-size:15px;font-weight:800;margin-top:4px;">Khóa ≥50% Ví PL</div><div class="kpi-foot">Điểm thói quen không thể rút tiền quỹ phế liệu</div></div>'
+          '<div class="card-soft"><div class="kpi-label">Doanh thu dự kiến / tháng</div><div style="font-size:19px;font-weight:800;color:var(--green-700);">' + fmtVnd(calc.totalRev) + '</div><div class="kpi-foot">' + fmtNum(calc.monthlyPet) + ' chai PET (' + fmtVnd(calc.petRev) + ') + ' + fmtNum(calc.monthlyCans) + ' lon (' + fmtVnd(calc.canRev) + ') + ' + calc.monthlyPaperKg.toFixed(1).replace('.', ',') + ' kg giấy (' + fmtVnd(calc.paperRev) + ') + tài trợ</div></div>' +
+          '<div class="card-soft"><div class="kpi-label">Chi phí giá vốn quà vật lý / tháng</div><div style="font-size:19px;font-weight:800;">' + fmtVnd(calc.totalCogs) + '</div><div class="kpi-foot">~' + calc.physRedemptions + ' món quà vật lý × ' + fmtVnd(calc.avgCogsVnd) + ' (trong ~' + calc.totalEstRedemptions + ' lượt đổi/tháng)</div></div>' +
+          '<div class="card-soft"><div class="kpi-label">Thặng dư quỹ / tháng</div><div style="font-size:19px;font-weight:800;color:' + (calc.surplus >= 0 ? 'var(--green-700)' : 'var(--rose-700)') + ';">' + (calc.surplus >= 0 ? '+' : '') + fmtVnd(calc.surplus) + '</div><div class="kpi-foot">' + (calc.totalRev > 0 ? ('Biên an toàn: ' + calc.marginPct + '% doanh thu') : (calc.totalCogs > 0 ? 'Chưa có doanh thu bù chi phí' : 'Chưa phát sinh thu/chi')) + '</div></div>' +
+          '<div class="card-soft"><div class="kpi-label">Cơ chế bảo vệ quỹ</div><div style="font-size:15px;font-weight:800;margin-top:4px;">Khóa ≥50% Ví PL</div><div class="kpi-foot">Mỗi quà vật lý tự bảo chứng vốn bằng phế liệu thực</div></div>'
         );
       }
 
@@ -2972,25 +3015,27 @@
               '<div class="row-between">' +
                 '<div>' +
                   '<h2 class="card-title">Dự toán &amp; Cân đối Quỹ thu gom</h2>' +
-                  '<p class="card-sub">Tính toán dòng tiền hàng tháng theo quy mô lớp hoặc toàn trường (tất cả chỉ số quy đổi theo tháng).</p>' +
+                  '<p class="card-sub">Tính toán dòng tiền hàng tháng theo quy mô lớp hoặc toàn trường (gồm chai PET, lon nhôm, giấy vụn và tài trợ).</p>' +
                 '</div>' +
-                '<span id="financeStatusBadge" class="badge ' + (calc.surplus >= 0 ? 'badge-green' : 'badge-rose') + '">' +
-                  (calc.surplus >= 0 ? ('Dương quỹ +' + fmtVnd(calc.surplus) + '/tháng') : ('Thâm hụt ' + fmtVnd(calc.surplus) + '/tháng')) +
-                '</span>' +
+                '<div class="row" style="gap:8px;">' +
+                  '<button type="button" class="btn btn-outline btn-xs" data-action="sync-finance-students">Lấy sĩ số thực tế (' + state.students.length + ' HS)</button>' +
+                  '<span id="financeStatusBadge" class="badge ' + (calc.surplus >= 0 ? 'badge-green' : 'badge-rose') + '">' +
+                    (calc.surplus >= 0 ? ('Dương quỹ +' + fmtVnd(calc.surplus) + '/tháng') : ('Thâm hụt ' + fmtVnd(calc.surplus) + '/tháng')) +
+                  '</span>' +
+                '</div>' +
               '</div>' +
               '<div class="grid-4">' +
                 '<div class="field"><label class="label">Số HS tham gia</label><input class="input s9-input" data-key="studentsCount" type="number" min="1" max="5000" value="' + s9.studentsCount + '" /></div>' +
                 '<div class="field"><label class="label">Chai PET / HS / tuần (×4 tuần)</label><input class="input s9-input" data-key="petPerStudentWeek" type="number" min="0" max="30" step="0.5" value="' + s9.petPerStudentWeek + '" /></div>' +
                 '<div class="field"><label class="label">Giá bán phế liệu / chai (đ)</label><input class="input s9-input" data-key="petPriceVnd" type="number" min="0" max="1000" step="10" value="' + s9.petPriceVnd + '" /></div>' +
+                '<div class="field"><label class="label">Lon nhôm / HS / tuần (×4 tuần)</label><input class="input s9-input" data-key="cansPerStudentWeek" type="number" min="0" max="30" step="0.5" value="' + (s9.cansPerStudentWeek != null ? s9.cansPerStudentWeek : 1) + '" /></div>' +
+                '<div class="field"><label class="label">Giá bán phế liệu / lon (đ)</label><input class="input s9-input" data-key="canPriceVnd" type="number" min="0" max="2000" step="10" value="' + (s9.canPriceVnd != null ? s9.canPriceVnd : 150) + '" /></div>' +
                 '<div class="field"><label class="label">Giấy vụn / HS / tháng (kg)</label><input class="input s9-input" data-key="paperKgPerStudentMonth" type="number" min="0" max="20" step="0.1" value="' + s9.paperKgPerStudentMonth + '" /></div>' +
                 '<div class="field"><label class="label">Giá bán giấy vụn / kg (đ)</label><input class="input s9-input" data-key="paperPriceVnd" type="number" min="0" max="20000" step="500" value="' + s9.paperPriceVnd + '" /></div>' +
                 '<div class="field"><label class="label">Tỷ lệ HS đổi quà / tháng (%)</label><input class="input s9-input" data-key="redeemRatePct" type="number" min="0" max="100" value="' + (s9.redeemRatePct != null ? s9.redeemRatePct : 65) + '" /></div>' +
                 '<div class="field"><label class="label">Tỷ lệ chọn quà vật lý (%)</label><input class="input s9-input" data-key="physicalRatioPct" type="number" min="0" max="100" value="' + s9.physicalRatioPct + '" /></div>' +
                 '<div class="field"><label class="label">Giá vốn TB / quà vật lý (đ)</label><input class="input s9-input" data-key="avgCogsVnd" type="number" min="0" step="1000" value="' + s9.avgCogsVnd + '" /></div>' +
-              '</div>' +
-              '<div class="field" style="max-width:300px;">' +
-                '<label class="label">Tài trợ đối tác / tháng (đ)</label>' +
-                '<input class="input s9-input" data-key="sponsorVndMonth" type="number" min="0" step="10000" value="' + s9.sponsorVndMonth + '" />' +
+                '<div class="field"><label class="label">Tài trợ đối tác / tháng (đ)</label><input class="input s9-input" data-key="sponsorVndMonth" type="number" min="0" step="10000" value="' + s9.sponsorVndMonth + '" /></div>' +
               '</div>' +
               '<div class="grid-4" id="slide9Metrics">' + renderFinanceMetricsHtml(calc) + '</div>' +
             '</div>' +
@@ -3102,10 +3147,12 @@
         }
 
         const student = getCurrentStudent();
-        if (!student) {
+        if (!student || student.locked) {
+          const wasLocked = Boolean(student && student.locked);
           state.session = { role: null, studentId: null };
           saveState();
           root.innerHTML = renderAuth();
+          if (wasLocked) showToast('Tài khoản của bạn đang bị tạm khóa.', true);
           return;
         }
         const tabs = [
@@ -3278,10 +3325,21 @@
         const student = getCurrentStudent();
         const reward = state.rewards.find((r) => r.id === redeemDraft.rewardId);
         if (!student || !reward) return;
+        if (student.locked) {
+          closeModal('genericModal');
+          renderApp();
+          return;
+        }
+        const promoEl = document.getElementById('redeemPromoInput');
+        if (promoEl) {
+          redeemDraft.promoCode = promoEl.value.trim().toUpperCase();
+        }
 
         const res = calcRedeemCost(reward, student, redeemDraft.promoCode);
         if (!res.canRedeem) {
-          showToast('Chưa đủ điều kiện đổi quà!', true);
+          const body = document.getElementById('genericModalBody');
+          if (body) body.innerHTML = renderRedeemModalBody();
+          showToast(res.promoError || 'Chưa đủ điều kiện đổi quà!', true);
           return;
         }
 
@@ -3305,6 +3363,8 @@
           rewardName: reward.name,
           tier: reward.tier,
           pointsPaid: res.finalCost,
+          plPaid: res.plPay,
+          tqPaid: res.tqPay,
           cogs: Number(reward.cogs) || 0,
           status: 'unused',
           createdAt: nowLabel(),
@@ -3476,6 +3536,19 @@
         showGenericModal('Cộng / Trừ điểm thủ công', body, false);
       }
 
+      function renderRewardBackingHint(tier, cost, cogs) {
+        if (tier !== 'physical') return '';
+        const c = Math.max(0, Number(cost) || 0);
+        const cg = Math.max(0, Number(cogs) || 0);
+        if (cg <= 0) return '';
+        const minPlVnd = Math.ceil(c * 0.5) * RATE_VND;
+        const suggestedCost = Math.ceil(cg / (RATE_VND * 0.5));
+        if (minPlVnd < cg) {
+          return '<div class="error-box" style="font-size:12px;">Cảnh báo cân đối quỹ: 50% Ví PL của mức ' + fmtNum(c) + ' ĐX chỉ bảo chứng <strong>' + fmtVnd(minPlVnd) + '</strong> (nhỏ hơn giá vốn ' + fmtVnd(cg) + '). Để tự chủ hoàn toàn không cần tài trợ, nên đặt giá đổi ≥ <strong>' + fmtNum(suggestedCost) + ' ĐX</strong>.</div>';
+        }
+        return '<div class="info-box" style="font-size:12px;">An toàn quỹ: 50% Ví PL tối thiểu bảo chứng <strong>' + fmtVnd(minPlVnd) + '</strong> ≥ giá vốn ' + fmtVnd(cg) + '.</div>';
+      }
+
       function openRewardFormModal(existingReward) {
         const isEdit = Boolean(existingReward);
         const r = existingReward || { id: '', name: '', icon: '🎁', tier: 'privilege', cost: 100, cogs: 0, stock: 15, partner: '', desc: '' };
@@ -3493,6 +3566,7 @@
               '<div class="field"><label class="label" for="rwCogs">Giá vốn quà (đ)</label><input id="rwCogs" class="input" type="number" min="0" value="' + esc(r.cogs) + '" /></div>' +
               '<div class="field"><label class="label" for="rwStock">Tồn kho</label><input id="rwStock" class="input" type="number" min="0" value="' + esc(r.stock) + '" /></div>' +
             '</div>' +
+            '<div id="rwBackingHint">' + renderRewardBackingHint(r.tier, r.cost, r.cogs) + '</div>' +
             '<div class="field"><label class="label" for="rwPartner">Đơn vị / Đối tác</label><input id="rwPartner" class="input" placeholder="Đoàn trường / Căn-tin" value="' + esc(r.partner || '') + '" /></div>' +
             '<div class="field"><label class="label" for="rwDesc">Mô tả ngắn</label><input id="rwDesc" class="input" placeholder="Điều kiện áp dụng..." value="' + esc(r.desc || '') + '" /></div>' +
             '<div class="row" style="justify-content:flex-end;">' +
@@ -3543,6 +3617,10 @@
       function openPrintCardsModal() {
         const cfg = getConfig();
         const list = getFilteredStudents();
+        if (list.length === 0) {
+          showToast('Không có học sinh nào khớp bộ lọc để in phiếu.', true);
+          return;
+        }
         const scopeText = adminClassFilter !== 'all' ? ('Lớp ' + adminClassFilter) : (cfg.scopeLabel || 'Toàn trường');
         const area = document.getElementById('printArea');
         const title = document.getElementById('printModalTitle');
@@ -3773,7 +3851,7 @@
             st.pl = (Number(st.pl) || 0) + (Number(sub.points) || 0);
             if (sub.type === 'pet') st.pet = (Number(st.pet) || 0) + (Number(sub.qty) || 0);
             else if (sub.type === 'can') st.cans = (Number(st.cans) || 0) + (Number(sub.qty) || 0);
-            else if (sub.type === 'paper') st.paperKg = (Number(st.paperKg) || 0) + (Number(sub.qty) || 0);
+            else if (sub.type === 'paper') st.paperKg = Math.round(((Number(st.paperKg) || 0) + (Number(sub.qty) || 0)) * 100) / 100;
             const newAct = {
               id: 'act_' + nowMs + '_' + Math.floor(Math.random() * 1000),
               studentId: st.id,
@@ -3804,6 +3882,13 @@
           fbPatchRoot(fbPatch);
           renderApp();
           showToast('Đã từ chối phiếu minh chứng.');
+        } else if (act === 'sync-finance-students' && isAdmin()) {
+          const cnt = Math.max(1, state.students.length);
+          state.slide9.studentsCount = cnt;
+          saveState();
+          fbScheduleSlide9Sync('studentsCount', cnt);
+          renderApp();
+          showToast('Đã cập nhật số HS dự toán theo sĩ số thực tế (' + cnt + ' HS).');
         } else if (act === 'set-student-filter' && isAdmin()) {
           adminStudentFilter = el.getAttribute('data-filter') || 'all';
           renderApp();
@@ -3820,7 +3905,7 @@
           if (ids.length === 0) return;
           showGenericModal(
             'Xóa ' + ids.length + ' tài khoản học sinh?',
-            '<p style="font-size:13.5px;color:var(--text-muted);">Bạn chắc chắn muốn xóa <strong>' + ids.length + ' tài khoản</strong> đã chọn cùng toàn bộ phiếu minh chứng, voucher và nhật ký liên quan?</p>' +
+            '<p style="font-size:13.5px;color:var(--text-muted);">Bạn chắc chắn muốn xóa <strong>' + ids.length + ' tài khoản</strong> đã chọn? Các phiếu chờ duyệt và voucher chưa sử dụng sẽ bị xóa; chứng từ quà đã giao được giữ lại để đối soát quỹ.</p>' +
             '<div class="row" style="justify-content:flex-end;">' +
               '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
               '<button type="button" class="btn btn-rose btn-sm" data-action="confirm-batch-del-students">Xóa ' + ids.length + ' tài khoản</button>' +
@@ -3832,11 +3917,12 @@
           if (idSet.size === 0) return;
           const fbPatch = {};
           idSet.forEach((id) => { fbPatch['students/' + fbKey(id)] = null; });
-          state.vouchers.filter((x) => idSet.has(x.studentId)).forEach((x) => { fbPatch['vouchers/' + fbKey(x.code)] = null; });
+          // Preserve delivered ('used') vouchers for financial ledger integrity; remove unused vouchers
+          state.vouchers.filter((x) => idSet.has(x.studentId) && x.status !== 'used').forEach((x) => { fbPatch['vouchers/' + fbKey(x.code)] = null; });
           state.submissions.filter((x) => idSet.has(x.studentId)).forEach((x) => { fbPatch['submissions/' + fbKey(x.id)] = null; });
           state.activities.filter((x) => idSet.has(x.studentId)).forEach((x) => { fbPatch['activities/' + fbKey(x.id)] = null; });
           state.students = state.students.filter((x) => !idSet.has(x.id));
-          state.vouchers = state.vouchers.filter((x) => !idSet.has(x.studentId));
+          state.vouchers = state.vouchers.filter((x) => !idSet.has(x.studentId) || x.status === 'used');
           state.submissions = state.submissions.filter((x) => !idSet.has(x.studentId));
           state.activities = state.activities.filter((x) => !idSet.has(x.studentId));
           selectedStudentIds.clear();
@@ -3879,7 +3965,7 @@
           if (!s) return;
           showGenericModal(
             'Xóa học sinh?',
-            '<p style="font-size:13.5px;color:var(--text-muted);">Bạn muốn xóa <strong>' + esc(s.name) + '</strong> (<code>' + esc(s.id) + '</code>) cùng dữ liệu liên quan?</p>' +
+            '<p style="font-size:13.5px;color:var(--text-muted);">Bạn muốn xóa <strong>' + esc(s.name) + '</strong> (<code>' + esc(s.id) + '</code>)? Các voucher đã giao quà vẫn được giữ lại để đối soát quỹ.</p>' +
             '<div class="row" style="justify-content:flex-end;">' +
               '<button type="button" class="btn btn-outline btn-sm" data-action="close-modal" data-modal="genericModal">Hủy</button>' +
               '<button type="button" class="btn btn-rose btn-sm" data-action="confirm-del-student" data-id="' + esc(s.id) + '">Xác nhận xóa</button>' +
@@ -3890,11 +3976,11 @@
           const id = el.getAttribute('data-id');
           const fbPatch = {};
           fbPatch['students/' + fbKey(id)] = null;
-          state.vouchers.filter((x) => x.studentId === id).forEach((x) => { fbPatch['vouchers/' + fbKey(x.code)] = null; });
+          state.vouchers.filter((x) => x.studentId === id && x.status !== 'used').forEach((x) => { fbPatch['vouchers/' + fbKey(x.code)] = null; });
           state.submissions.filter((x) => x.studentId === id).forEach((x) => { fbPatch['submissions/' + fbKey(x.id)] = null; });
           state.activities.filter((x) => x.studentId === id).forEach((x) => { fbPatch['activities/' + fbKey(x.id)] = null; });
           state.students = state.students.filter((x) => x.id !== id);
-          state.vouchers = state.vouchers.filter((x) => x.studentId !== id);
+          state.vouchers = state.vouchers.filter((x) => x.studentId !== id || x.status === 'used');
           state.submissions = state.submissions.filter((x) => x.studentId !== id);
           state.activities = state.activities.filter((x) => x.studentId !== id);
           selectedStudentIds.delete(id);
@@ -3902,7 +3988,7 @@
           fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
-          showToast('Đã xóa học sinh ' + id + ' và dữ liệu liên quan.');
+          showToast('Đã xóa tài khoản ' + id + '.');
         } else if (act === 'mark-voucher-used' && isAdmin()) {
           const v = state.vouchers.find((x) => x.code === el.getAttribute('data-code'));
           if (!v) return;
@@ -4050,6 +4136,7 @@
           e.preventDefault();
           const st = getCurrentStudent();
           if (!st) return;
+          if (st.locked) { renderApp(); return; }
           if (isProcessingPhoto) {
             showToast('Ảnh đang được xử lý, vui lòng đợi vài giây rồi gửi.', true);
             return;
@@ -4072,6 +4159,10 @@
             return;
           }
           const pts = Math.round(qty * rate.pts);
+          if (pts <= 0) {
+            showToast('Số lượng quá nhỏ để quy đổi tối thiểu 1 ĐX PL.', true);
+            return;
+          }
           const label = formatScrapLabel(type, qty);
           const nowMs = Date.now();
           const newSub = {
@@ -4102,6 +4193,7 @@
           e.preventDefault();
           const st = getCurrentStudent();
           if (!st) return;
+          if (st.locked) { renderApp(); return; }
           const codeStr = String((document.getElementById('checkinInput') || {}).value || '').trim().toUpperCase();
           if (!codeStr) {
             showToast('Vui lòng nhập mã sự kiện trước khi áp dụng.', true);
@@ -4183,8 +4275,8 @@
           const pw = String((document.getElementById('stFormPw') || {}).value || '').trim() || '123456';
           const dob = String((document.getElementById('stFormDob') || {}).value || '').trim();
           const gender = (document.getElementById('stFormGender') || {}).value || 'Nam';
-          const pl = Math.max(0, Number((document.getElementById('stFormPL') || {}).value) || 0);
-          const tq = Math.max(0, Number((document.getElementById('stFormTQ') || {}).value) || 0);
+          const pl = Math.max(0, Math.round(Number((document.getElementById('stFormPL') || {}).value) || 0));
+          const tq = Math.max(0, Math.round(Number((document.getElementById('stFormTQ') || {}).value) || 0));
           const note = String((document.getElementById('stFormNote') || {}).value || '').trim();
 
           if (!id || !name) {
@@ -4205,6 +4297,8 @@
             const st = state.students.find((x) => x.id === editId);
             if (!st) return;
             const lockedVal = (document.getElementById('stFormLocked') || {}).value;
+            const oldPl = Number(st.pl) || 0;
+            const oldTq = Number(st.tq) || 0;
             st.name = name;
             st.cls = cls;
             st.pw = pw;
@@ -4215,6 +4309,35 @@
             st.note = note;
             if (lockedVal !== undefined) st.locked = lockedVal === '1';
             fbPatch['students/' + fbKey(st.id)] = st;
+            const nowMs = Date.now();
+            if (pl !== oldPl) {
+              const dPl = pl - oldPl;
+              const actPl = {
+                id: 'act_' + nowMs + '_pl_' + Math.floor(Math.random() * 1000),
+                studentId: st.id,
+                text: 'Quản trị cập nhật hồ sơ (Ví PL)',
+                delta: (dPl > 0 ? '+' : '') + dPl + ' ĐX PL',
+                wallet: 'pl',
+                at: nowLabel(),
+                createdAtMs: nowMs
+              };
+              state.activities.unshift(actPl);
+              fbPatch['activities/' + fbKey(actPl.id)] = actPl;
+            }
+            if (tq !== oldTq) {
+              const dTq = tq - oldTq;
+              const actTq = {
+                id: 'act_' + (nowMs + 1) + '_tq_' + Math.floor(Math.random() * 1000),
+                studentId: st.id,
+                text: 'Quản trị cập nhật hồ sơ (Ví TQ)',
+                delta: (dTq > 0 ? '+' : '') + dTq + ' ĐX TQ',
+                wallet: 'tq',
+                at: nowLabel(),
+                createdAtMs: nowMs + 1
+              };
+              state.activities.unshift(actTq);
+              fbPatch['activities/' + fbKey(actTq.id)] = actTq;
+            }
             showToast('Đã cập nhật tài khoản ' + name + ' (' + st.id + ').');
           } else {
             if (state.students.some((s) => s.id.toUpperCase() === id)) {
@@ -4264,7 +4387,7 @@
             const cols = cleanLine.split(',').map((x) => x.trim().replace(/^"|"$/g, ''));
             if (cols.length < 2 || !cols[0] || !cols[1]) return;
             const id = cols[0].toUpperCase();
-            if (id === 'MA_HS' || id === 'MÃ HS') return;
+            if (id === 'MA_HS' || id === 'MÃ HS' || id === 'ID' || id === 'STT') return;
             if (state.students.some((s) => s.id.toUpperCase() === id)) {
               skipped += 1;
               return;
@@ -4280,8 +4403,8 @@
               prevClass: '',
               note: '',
               pw: isExtended ? (cols[5] || '123456') : (cols[3] || '123456'),
-              pl: Math.max(0, Number(isExtended ? cols[6] : cols[4]) || 0),
-              tq: Math.max(0, Number(isExtended ? cols[7] : cols[5]) || 0),
+              pl: Math.max(0, Math.round(Number(isExtended ? cols[6] : cols[4]) || 0)),
+              tq: Math.max(0, Math.round(Number(isExtended ? cols[7] : cols[5]) || 0)),
               locked: false,
               pet: 0,
               cans: 0,
@@ -4303,7 +4426,7 @@
           const st = state.students.find((x) => x.id === id);
           if (!st) return;
           const wallet = (document.getElementById('adjWallet') || {}).value || 'pl';
-          const amt = Number((document.getElementById('adjAmount') || {}).value) || 0;
+          const amt = Math.round(Number((document.getElementById('adjAmount') || {}).value) || 0);
           const reason = String((document.getElementById('adjReason') || {}).value || '').trim();
           if (amt === 0) {
             showToast('Số điểm điều chỉnh phải khác 0.', true);
@@ -4313,13 +4436,20 @@
             showToast('Vui lòng nhập lý do điều chỉnh điểm.', true);
             return;
           }
+          const oldBal = Math.max(0, Number(st[wallet]) || 0);
+          const newBal = Math.max(0, oldBal + amt);
+          const actualDelta = newBal - oldBal;
+          if (actualDelta === 0) {
+            showToast('Số dư ví đã bằng 0, không thể trừ thêm.', true);
+            return;
+          }
           const nowMs = Date.now();
-          st[wallet] = Math.max(0, (Number(st[wallet]) || 0) + amt);
+          st[wallet] = newBal;
           const newAct = {
             id: 'act_' + nowMs + '_' + Math.floor(Math.random() * 1000),
             studentId: st.id,
             text: 'Quản trị điều chỉnh: ' + reason,
-            delta: (amt > 0 ? '+' : '') + amt + ' ĐX ' + wallet.toUpperCase(),
+            delta: (actualDelta > 0 ? '+' : '') + actualDelta + ' ĐX ' + wallet.toUpperCase(),
             wallet: wallet,
             at: nowLabel(),
             createdAtMs: nowMs
@@ -4332,14 +4462,14 @@
           fbPatchRoot(fbPatch);
           closeModal('genericModal');
           renderApp();
-          showToast('Đã cập nhật điểm cho ' + st.name);
+          showToast('Đã cập nhật ' + (actualDelta > 0 ? '+' : '') + actualDelta + ' ĐX ' + wallet.toUpperCase() + ' cho ' + st.name);
         } else if (form.id === 'rewardModalForm' && isAdmin()) {
           e.preventDefault();
           const editId = form.getAttribute('data-edit-id') || '';
           const name = String((document.getElementById('rwName') || {}).value || '').trim();
-          const cost = Number((document.getElementById('rwCost') || {}).value);
-          const cogs = Math.max(0, Number((document.getElementById('rwCogs') || {}).value) || 0);
-          const stock = Math.max(0, Number((document.getElementById('rwStock') || {}).value) || 0);
+          const cost = Math.round(Number((document.getElementById('rwCost') || {}).value));
+          const cogs = Math.max(0, Math.round(Number((document.getElementById('rwCogs') || {}).value) || 0));
+          const stock = Math.max(0, Math.round(Number((document.getElementById('rwStock') || {}).value) || 0));
           if (!name) {
             showToast('Vui lòng nhập tên phần quà.', true);
             return;
@@ -4381,6 +4511,7 @@
           const code = String((document.getElementById('cdCode') || {}).value || '').trim().toUpperCase().replace(/\s+/g, '');
           const type = (document.getElementById('cdType') || {}).value || 'checkin';
           const sub = (document.getElementById('cdSub') || {}).value || 'tq';
+          const val = Math.round(Number((document.getElementById('cdValue') || {}).value) || 0);
           const label = String((document.getElementById('cdLabel') || {}).value || '').trim();
           if (!code) {
             showToast('Vui lòng nhập mã sự kiện.', true);
@@ -4388,6 +4519,14 @@
           }
           if (state.codes.some((x) => x.code.toUpperCase() === code)) {
             showToast('Mã này đã tồn tại!', true);
+            return;
+          }
+          if (val < 1) {
+            showToast('Giá trị mã phải lớn hơn 0.', true);
+            return;
+          }
+          if (type === 'discount' && sub === 'percent' && val > 100) {
+            showToast('Mã giảm giá theo phần trăm không được vượt quá 100%.', true);
             return;
           }
           if (!label) {
@@ -4400,10 +4539,10 @@
             type: type,
             wallet: 'tq', // Strictly TQ for check-in to preserve scrap-backed Ví PL
             discountType: sub === 'percent' ? 'percent' : 'fixed',
-            value: Math.max(1, Number((document.getElementById('cdValue') || {}).value) || 10),
+            value: val,
             label: label,
-            maxPerUser: Math.max(1, Number((document.getElementById('cdMaxUser') || {}).value) || 1),
-            maxGlobal: Math.max(1, Number((document.getElementById('cdMaxGlobal') || {}).value) || 100),
+            maxPerUser: Math.max(1, Math.round(Number((document.getElementById('cdMaxUser') || {}).value) || 1)),
+            maxGlobal: Math.max(1, Math.round(Number((document.getElementById('cdMaxGlobal') || {}).value) || 100)),
             usedBy: [],
             active: true,
             order: minOrder
@@ -4475,6 +4614,15 @@
           if (form && !form.getAttribute('data-edit-id') && idEl && !idEl.dataset.touched) {
             idEl.value = suggestNextStudentId(el.value);
           }
+        } else if (el.id === 'rwCost' || el.id === 'rwCogs') {
+          const hint = document.getElementById('rwBackingHint');
+          if (hint) {
+            hint.innerHTML = renderRewardBackingHint(
+              (document.getElementById('rwTier') || {}).value,
+              (document.getElementById('rwCost') || {}).value,
+              (document.getElementById('rwCogs') || {}).value
+            );
+          }
         } else if (el.classList.contains('s9-input') && isAdmin()) {
           const key = el.getAttribute('data-key');
           state.slide9[key] = Math.max(0, Number(el.value) || 0);
@@ -4498,6 +4646,15 @@
           syncProofQtyInputForType(el.value);
         } else if (el.id === 'cdType') {
           syncAddCodeSubOptions();
+        } else if (el.id === 'rwTier') {
+          const hint = document.getElementById('rwBackingHint');
+          if (hint) {
+            hint.innerHTML = renderRewardBackingHint(
+              el.value,
+              (document.getElementById('rwCost') || {}).value,
+              (document.getElementById('rwCogs') || {}).value
+            );
+          }
         } else if (el.id === 'adminClassFilterSelect' && isAdmin()) {
           adminClassFilter = el.value || 'all';
           renderApp();
